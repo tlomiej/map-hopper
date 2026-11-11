@@ -1,0 +1,8 @@
+{
+  "id": "map-hopper",
+  "name": "Map Hopper",
+  "version": "0.1.0",
+  "entry": "dist/index.js",
+  "description": "Open the current map extent in other map applications via URL parameters.",
+  "style": "dist/style.css"
+}

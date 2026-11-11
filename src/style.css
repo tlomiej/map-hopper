@@ -1,0 +1,58 @@
+.map-hopper-ctrl button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #333;
+}
+
+.map-hopper-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.map-hopper-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.map-hopper-field input,
+.map-hopper-field select {
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.map-hopper-hint {
+  margin: 0;
+  color: #777;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.map-hopper-button {
+  padding: 7px 12px;
+  border: none;
+  border-radius: 4px;
+  background: #2f7ed8;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.map-hopper-button:hover {
+  background: #2567b3;
+}
+
+.map-hopper-error {
+  color: #c0392b;
+}
+
+.map-hopper-link {
+  word-break: break-all;
+  font-size: 12px;
+}
