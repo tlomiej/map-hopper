@@ -16,4 +16,8 @@ export const PRESETS: MapAppPreset[] = [
     name: "Mapillary",
     template: "https://www.mapillary.com/app/?lat={lat}&lng={lng}&z={zoomgl}",
   },
+  {
+    name: "Mapy.com",
+    template: "https://mapy.com/pl/turisticka?x={lng}&y={lat}&z={zoom}",
+  },
 ];
