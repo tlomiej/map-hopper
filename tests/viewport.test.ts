@@ -33,6 +33,14 @@ describe("buildUrl", () => {
     ).toBe("https://www.mapillary.com/app/?lat=50.050000&lng=20.000000&z=11.40");
   });
 
+  it("fills the OGC scale denominator for scale-based apps", () => {
+    // 1 px at MapLibre zoom 16 on the equator is ~1.19 m -> ~1:4265.
+    const equator: MapView = { ...view, lat: 0, zoom: 16 };
+    expect(buildUrl("https://x.test/?s={scale}", equator)).toBe(
+      "https://x.test/?s=4265",
+    );
+  });
+
   it("leaves unknown placeholders untouched", () => {
     expect(buildUrl("https://x.test/{foo}", view)).toBe("https://x.test/{foo}");
   });
