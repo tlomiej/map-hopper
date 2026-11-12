@@ -43,7 +43,23 @@ export const PLACEHOLDERS = [
   "{east}",
   "{north}",
   "{bbox}",
+  "{scale}",
 ] as const;
+
+/** OGC standardized rendering pixel size (0.28 mm), in metres. */
+const OGC_PIXEL_SIZE_M = 0.00028;
+const EARTH_CIRCUMFERENCE_M = 40075016.686;
+
+/**
+ * Map scale denominator (e.g. 2000 for 1:2000) at the view centre, using the
+ * OGC 0.28 mm pixel convention, for apps that position by scale.
+ */
+export function scaleDenominator(view: MapView): number {
+  const metresPerPixel =
+    (EARTH_CIRCUMFERENCE_M * Math.cos((view.lat * Math.PI) / 180)) /
+    (512 * 2 ** view.zoom);
+  return metresPerPixel / OGC_PIXEL_SIZE_M;
+}
 
 /**
  * Fill a URL template with the given view.
@@ -51,7 +67,8 @@ export const PLACEHOLDERS = [
  * `{zoom}` / `{zoomf}` use the common 256 px web-map convention (OSM, Google,
  * Leaflet), which is MapLibre zoom + 1. `{zoomgl}` is the raw MapLibre /
  * Mapbox GL zoom (512 px tiles), e.g. for Mapillary. `{lng}` aliases `{lon}`.
- * `{bbox}` is `west,south,east,north`.
+ * `{bbox}` is `west,south,east,north`. `{scale}` is the rounded scale
+ * denominator (see {@link scaleDenominator}).
  *
  * @throws Error when the template is not an http(s) URL.
  */
@@ -74,6 +91,7 @@ export function buildUrl(template: string, view: MapView): string {
     east: f(view.east),
     north: f(view.north),
     bbox: [view.west, view.south, view.east, view.north].map(f).join(","),
+    scale: String(Math.round(scaleDenominator(view))),
   };
   return trimmed.replace(/\{(\w+)\}/g, (match, key: string) =>
     key in values ? values[key] : match,
