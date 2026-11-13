@@ -1,7 +1,7 @@
 /** A ready-made map application the panel can open. */
 export interface MapAppPreset {
   name: string;
-  /** URL template; see PLACEHOLDERS in ./viewport. */
+  /** URL template; see PLACEHOLDERS in ./utils/urlTemplate. */
   template: string;
 }
 
