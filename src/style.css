@@ -13,14 +13,67 @@
   font-size: 13px;
 }
 
-.map-hopper-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.map-hopper-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 8px;
 }
 
-.map-hopper-field input,
-.map-hopper-field select {
+.map-hopper-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.map-hopper-tile:hover,
+.map-hopper-tile:focus-visible {
+  border-color: #2f7ed8;
+  box-shadow: 0 0 0 2px rgba(47, 126, 216, 0.2);
+  outline: none;
+}
+
+.map-hopper-tile-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2f7ed8;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.map-hopper-tile-name {
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.map-hopper-custom summary {
+  cursor: pointer;
+  color: #555;
+}
+
+.map-hopper-custom-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.map-hopper-custom-form input {
   padding: 6px 8px;
   border: 1px solid #ccc;
   border-radius: 4px;
@@ -44,7 +97,12 @@
   cursor: pointer;
 }
 
-.map-hopper-button:hover {
+.map-hopper-button:disabled {
+  background: #9bbbe0;
+  cursor: default;
+}
+
+.map-hopper-button:hover:not(:disabled) {
   background: #2567b3;
 }
 
