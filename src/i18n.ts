@@ -49,8 +49,8 @@ const en = {
   placeholders: {
     "{lat}": "latitude of the view centre (WGS84)",
     "{lng}": "longitude of the view centre (WGS84)",
-    "{zoom}": "integer zoom, 256 px convention (OSM, Google, Leaflet)",
-    "{zoomf}": "fractional zoom, 256 px convention",
+    "{zoom}": "integer zoom, 256 px convention, e.g. 14 (OSM, HERE, Leaflet)",
+    "{zoomf}": "fractional zoom (2 decimals), 256 px convention, e.g. 14.02 (Google Maps)",
     "{zoomgl}": "MapLibre / Mapbox GL zoom (512 px), e.g. Mapillary",
     "{scale}": "scale denominator, e.g. 2000 for 1:2000",
     "{west}": "western edge of the view",
@@ -99,8 +99,8 @@ const pl: Messages = {
   placeholders: {
     "{lat}": "szerokość geograficzna środka widoku (WGS84)",
     "{lng}": "długość geograficzna środka widoku (WGS84)",
-    "{zoom}": "zoom całkowity, standard 256 px (OSM, Google, Leaflet)",
-    "{zoomf}": "zoom ułamkowy, standard 256 px",
+    "{zoom}": "zoom całkowity, standard 256 px, np. 14 (OSM, HERE, Leaflet)",
+    "{zoomf}": "zoom ułamkowy (2 miejsca po przecinku), standard 256 px, np. 14.02 (Google Maps)",
     "{zoomgl}": "zoom MapLibre / Mapbox GL (512 px), np. Mapillary",
     "{scale}": "mianownik skali, np. 2000 dla 1:2000",
     "{west}": "zachodnia krawędź widoku",

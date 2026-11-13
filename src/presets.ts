@@ -36,4 +36,9 @@ export const PRESETS: MapAppPreset[] = [
     name: "HERE WeGo",
     template: "https://wego.here.com/?map={lat}%2C{lng}%2C{zoom}",
   },
+  {
+    // "@lat,lng,<zoom>z"; Google accepts a fractional 256 px web-map zoom.
+    name: "Google Maps",
+    template: "https://www.google.com/maps/@{lat},{lng},{zoomf}z",
+  },
 ];

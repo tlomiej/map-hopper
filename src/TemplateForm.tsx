@@ -71,7 +71,7 @@ export const TemplateForm = ({
           id={urlId}
           value={template}
           onChange={(e) => setTemplate(e.target.value)}
-          placeholder="https://www.google.com/maps/@{lat},{lng},{zoom}z"
+          placeholder="https://www.google.com/maps/@{lat},{lng},{zoomf}z"
           rows={3}
           spellCheck={false}
         />
