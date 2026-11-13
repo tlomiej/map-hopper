@@ -19,16 +19,16 @@ let control: MapHopperControl | null = null;
 let position: GeoLibreMapControlPosition = "top-right";
 let disposePanel: (() => void) | null = null;
 
-function togglePanel(app: AppAPI): void {
+const togglePanel = (app: AppAPI): void => {
   if (app.getActiveRightPanel?.() === PANEL_ID) {
     app.closeRightPanel?.(PANEL_ID);
   } else {
     app.openRightPanel?.(PANEL_ID);
   }
-}
+};
 
 /** Register the right panel whose body is rendered by React. */
-function registerPanel(app: AppAPI): (() => void) | null {
+const registerPanel = (app: AppAPI): (() => void) | null => {
   if (!app.registerRightPanel) return null;
   const unregister = app.registerRightPanel({
     id: PANEL_ID,
@@ -48,7 +48,7 @@ function registerPanel(app: AppAPI): (() => void) | null {
     app.closeRightPanel?.(PANEL_ID);
     unregister();
   };
-}
+};
 
 export const plugin: GeoLibrePlugin<MapHopperControl> = {
   id: PLUGIN_ID,

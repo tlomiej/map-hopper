@@ -21,7 +21,7 @@ export interface HopperPanelProps {
  * current view there. "Dodaj własny szablon" and a custom tile's edit button
  * swap the whole panel for {@link TemplateForm}.
  */
-export function HopperPanel({ getMap }: HopperPanelProps) {
+export const HopperPanel = ({ getMap }: HopperPanelProps) => {
   const [custom, setCustom] = useState<CustomPreset[]>(() => loadCustomPresets());
   /** `null` = tile list; `"new"` = add form; a preset = edit form. */
   const [editing, setEditing] = useState<CustomPreset | "new" | null>(null);
@@ -29,7 +29,7 @@ export function HopperPanel({ getMap }: HopperPanelProps) {
   const [error, setError] = useState<string | null>(null);
 
   /** Build the URL for the current map view, reporting failures in the panel. */
-  function currentUrl(template: string): string | null {
+  const currentUrl = (template: string): string | null => {
     setError(null);
     setUrl(null);
     const map = getMap();
@@ -45,28 +45,28 @@ export function HopperPanel({ getMap }: HopperPanelProps) {
       setError(err instanceof Error ? err.message : String(err));
       return null;
     }
-  }
+  };
 
-  function open(template: string) {
+  const open = (template: string) => {
     const next = currentUrl(template);
     if (next) window.open(next, "_blank", "noopener,noreferrer");
-  }
+  };
 
   /** Copy the URL the tile would open; resolves true on success. */
-  async function copy(template: string): Promise<boolean> {
+  const copy = async (template: string): Promise<boolean> => {
     const next = currentUrl(template);
     if (!next) return false;
     if (await copyText(next)) return true;
     setError("Nie udało się skopiować linku do schowka.");
     return false;
-  }
+  };
 
-  function updateCustom(next: CustomPreset[]) {
+  const updateCustom = (next: CustomPreset[]) => {
     setCustom(next);
     if (!saveCustomPresets(next)) {
       setError("Nie udało się zapisać szablonów w pamięci lokalnej.");
     }
-  }
+  };
 
   if (editing) {
     const existing = editing === "new" ? null : editing;
@@ -155,7 +155,7 @@ export function HopperPanel({ getMap }: HopperPanelProps) {
       )}
     </div>
   );
-}
+};
 
 interface TileProps {
   name: string;
@@ -171,7 +171,7 @@ const COPY_ICON =
   "M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z";
 const CHECK_ICON = "M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z";
 
-function Tile({ name, custom, onOpen, onCopy, onEdit }: TileProps) {
+const Tile = ({ name, custom, onOpen, onCopy, onEdit }: TileProps) => {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -217,13 +217,13 @@ function Tile({ name, custom, onOpen, onCopy, onEdit }: TileProps) {
       )}
     </div>
   );
-}
+};
 
 /**
  * Write text to the clipboard. Falls back to a hidden textarea + execCommand
  * where the async Clipboard API is missing or denied (some desktop webviews).
  */
-async function copyText(text: string): Promise<boolean> {
+const copyText = async (text: string): Promise<boolean> => {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
@@ -246,4 +246,4 @@ async function copyText(text: string): Promise<boolean> {
   } finally {
     ta.remove();
   }
-}
+};

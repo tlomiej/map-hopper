@@ -6,7 +6,7 @@ import {
   saveCustomPresets,
 } from "../src/customPresets";
 
-function memoryStorage(initial: Record<string, string> = {}) {
+const memoryStorage = (initial: Record<string, string> = {}) => {
   const data = { ...initial };
   return {
     data,
@@ -15,7 +15,7 @@ function memoryStorage(initial: Record<string, string> = {}) {
       data[k] = v;
     },
   };
-}
+};
 
 describe("custom presets", () => {
   it("round-trips saved presets", () => {

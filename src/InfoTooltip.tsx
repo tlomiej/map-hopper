@@ -6,7 +6,7 @@ import { PLACEHOLDER_INFO } from "./viewport";
  * placeholder reference as a tooltip; clicking pins it open until the user
  * clicks it again, clicks outside, or presses Escape.
  */
-export function InfoTooltip() {
+export const InfoTooltip = () => {
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
@@ -15,15 +15,15 @@ export function InfoTooltip() {
 
   useEffect(() => {
     if (!open) return;
-    function onKey(e: KeyboardEvent) {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setPinned(false);
         setHover(false);
       }
-    }
-    function onPointerDown(e: PointerEvent) {
+    };
+    const onPointerDown = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) setPinned(false);
-    }
+    };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointerDown);
     return () => {
@@ -72,4 +72,4 @@ export function InfoTooltip() {
       )}
     </span>
   );
-}
+};

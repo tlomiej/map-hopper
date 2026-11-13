@@ -16,7 +16,7 @@ const clamp = (v: number, min: number, max: number) =>
   Math.min(max, Math.max(min, v));
 
 /** Read the current visible extent from a MapLibre map. */
-export function readView(map: MapLibreMap): MapView {
+export const readView = (map: MapLibreMap): MapView => {
   const b = map.getBounds();
   const c = map.getCenter().wrap();
   return {
@@ -28,7 +28,7 @@ export function readView(map: MapLibreMap): MapView {
     lng: c.lng,
     zoom: map.getZoom(),
   };
-}
+};
 
 /** Placeholders understood by {@link buildUrl}, with a Polish description. */
 export const PLACEHOLDER_INFO = [
@@ -49,9 +49,9 @@ export const PLACEHOLDER_INFO = [
 export const PLACEHOLDERS = PLACEHOLDER_INFO.map((p) => p.key);
 
 /** True when the template is an http(s) URL that {@link buildUrl} accepts. */
-export function isValidTemplate(template: string): boolean {
+export const isValidTemplate = (template: string): boolean => {
   return /^https?:\/\/\S+$/i.test(template.trim());
-}
+};
 
 /** OGC standardized rendering pixel size (0.28 mm), in metres. */
 const OGC_PIXEL_SIZE_M = 0.00028;
@@ -61,12 +61,12 @@ const EARTH_CIRCUMFERENCE_M = 40075016.686;
  * Map scale denominator (e.g. 2000 for 1:2000) at the view centre, using the
  * OGC 0.28 mm pixel convention, for apps that position by scale.
  */
-export function scaleDenominator(view: MapView): number {
+export const scaleDenominator = (view: MapView): number => {
   const metresPerPixel =
     (EARTH_CIRCUMFERENCE_M * Math.cos((view.lat * Math.PI) / 180)) /
     (512 * 2 ** view.zoom);
   return metresPerPixel / OGC_PIXEL_SIZE_M;
-}
+};
 
 /**
  * Fill a URL template with the given view.
@@ -79,7 +79,7 @@ export function scaleDenominator(view: MapView): number {
  *
  * @throws Error when the template is not an http(s) URL.
  */
-export function buildUrl(template: string, view: MapView): string {
+export const buildUrl = (template: string, view: MapView): string => {
   const trimmed = template.trim();
   if (!/^https?:\/\//i.test(trimmed)) {
     throw new Error("Szablon musi zaczynać się od http:// lub https://");
@@ -102,4 +102,4 @@ export function buildUrl(template: string, view: MapView): string {
   return trimmed.replace(/\{(\w+)\}/g, (match, key: string) =>
     key in values ? values[key] : match,
   );
-}
+};

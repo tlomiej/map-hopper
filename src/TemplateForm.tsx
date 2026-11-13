@@ -16,14 +16,14 @@ export interface TemplateFormProps {
  * Full-panel form for adding or editing a custom template. Deletion is
  * confirmed with {@link ConfirmDialog} drawn over the panel.
  */
-export function TemplateForm({ initial, onSave, onCancel, onRemove }: TemplateFormProps) {
+export const TemplateForm = ({ initial, onSave, onCancel, onRemove }: TemplateFormProps) => {
   const [name, setName] = useState(initial?.name ?? "");
   const [template, setTemplate] = useState(initial?.template ?? "");
   const [error, setError] = useState<string | null>(null);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const urlId = useId();
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!name.trim()) {
       setError("Podaj nazwę aplikacji.");
@@ -34,7 +34,7 @@ export function TemplateForm({ initial, onSave, onCancel, onRemove }: TemplateFo
       return;
     }
     onSave(name, template);
-  }
+  };
 
   return (
     <form className="map-hopper-panel" onSubmit={handleSubmit}>
@@ -102,7 +102,7 @@ export function TemplateForm({ initial, onSave, onCancel, onRemove }: TemplateFo
       )}
     </form>
   );
-}
+};
 
 interface ConfirmDialogProps {
   message: string;
@@ -116,13 +116,13 @@ interface ConfirmDialogProps {
  * `window.confirm`, which desktop webviews may not block on. Escape or a click
  * on the backdrop cancels.
  */
-function ConfirmDialog({ message, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps) {
+const ConfirmDialog = ({ message, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps) => {
   const messageId = useId();
 
   useEffect(() => {
-    function onKey(e: KeyboardEvent) {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCancel();
-    }
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onCancel]);
@@ -161,4 +161,4 @@ function ConfirmDialog({ message, confirmLabel, onConfirm, onCancel }: ConfirmDi
       </div>
     </div>
   );
-}
+};

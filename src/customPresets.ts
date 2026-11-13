@@ -12,16 +12,16 @@ export const STORAGE_KEY = "map-hopper:custom-presets";
 /** Minimal Storage surface, so tests can pass an in-memory stub. */
 type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
 
-function defaultStorage(): KeyValueStorage | null {
+const defaultStorage = (): KeyValueStorage | null => {
   try {
     return globalThis.localStorage ?? null;
   } catch {
     // Access can throw (e.g. storage disabled by privacy settings).
     return null;
   }
-}
+};
 
-function isCustomPreset(v: unknown): v is CustomPreset {
+const isCustomPreset = (v: unknown): v is CustomPreset => {
   if (typeof v !== "object" || v === null) return false;
   const o = v as Record<string, unknown>;
   return (
@@ -30,12 +30,12 @@ function isCustomPreset(v: unknown): v is CustomPreset {
     typeof o.template === "string" &&
     isValidTemplate(o.template)
   );
-}
+};
 
 /** Read saved presets; corrupt or missing data yields an empty list. */
-export function loadCustomPresets(
+export const loadCustomPresets = (
   storage: KeyValueStorage | null = defaultStorage(),
-): CustomPreset[] {
+): CustomPreset[] => {
   if (!storage) return [];
   try {
     const parsed: unknown = JSON.parse(storage.getItem(STORAGE_KEY) ?? "[]");
@@ -43,13 +43,13 @@ export function loadCustomPresets(
   } catch {
     return [];
   }
-}
+};
 
 /** Persist presets; returns false when storage is unavailable or full. */
-export function saveCustomPresets(
+export const saveCustomPresets = (
   presets: CustomPreset[],
   storage: KeyValueStorage | null = defaultStorage(),
-): boolean {
+): boolean => {
   if (!storage) return false;
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(presets));
@@ -57,13 +57,13 @@ export function saveCustomPresets(
   } catch {
     return false;
   }
-}
+};
 
 /** Create a preset with a unique id from user input. */
-export function createCustomPreset(name: string, template: string): CustomPreset {
+export const createCustomPreset = (name: string, template: string): CustomPreset => {
   return {
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
     name: name.trim(),
     template: template.trim(),
   };
-}
+};
