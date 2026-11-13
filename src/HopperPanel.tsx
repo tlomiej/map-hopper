@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { PRESETS } from "./presets";
 import {
@@ -17,11 +17,13 @@ export interface HopperPanelProps {
 /**
  * React body of the Map Hopper right-sidebar panel. The list view shows one
  * tile per application (built-in and user-defined); clicking a tile opens the
- * current view there. "Dodaj własny szablon" swaps the whole panel for a form.
+ * current view there. "Dodaj własny szablon" and a custom tile's edit button
+ * swap the whole panel for {@link TemplateForm}.
  */
 export function HopperPanel({ getMap }: HopperPanelProps) {
   const [custom, setCustom] = useState<CustomPreset[]>(() => loadCustomPresets());
-  const [adding, setAdding] = useState(false);
+  /** `null` = tile list; `"new"` = add form; a preset = edit form. */
+  const [editing, setEditing] = useState<CustomPreset | "new" | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,20 +51,35 @@ export function HopperPanel({ getMap }: HopperPanelProps) {
     }
   }
 
-  function remove(preset: CustomPreset) {
-    if (!window.confirm(`Usunąć szablon „${preset.name}”?`)) return;
-    updateCustom(custom.filter((p) => p.id !== preset.id));
-  }
-
-  if (adding) {
+  if (editing) {
+    const existing = editing === "new" ? null : editing;
     return (
-      <AddTemplateForm
-        onCancel={() => setAdding(false)}
-        onAdd={(name, template) => {
+      <TemplateForm
+        key={existing?.id ?? "new"}
+        initial={existing}
+        onCancel={() => setEditing(null)}
+        onSave={(name, template) => {
           setError(null);
-          updateCustom([...custom, createCustomPreset(name, template)]);
-          setAdding(false);
+          updateCustom(
+            existing
+              ? custom.map((p) =>
+                  p.id === existing.id
+                    ? { ...p, name: name.trim(), template: template.trim() }
+                    : p,
+                )
+              : [...custom, createCustomPreset(name, template)],
+          );
+          setEditing(null);
         }}
+        onRemove={
+          existing
+            ? () => {
+                setError(null);
+                updateCustom(custom.filter((p) => p.id !== existing.id));
+                setEditing(null);
+              }
+            : undefined
+        }
       />
     );
   }
@@ -77,7 +94,7 @@ export function HopperPanel({ getMap }: HopperPanelProps) {
           onClick={() => {
             setError(null);
             setUrl(null);
-            setAdding(true);
+            setEditing("new");
           }}
         >
           + Dodaj własny szablon
@@ -94,7 +111,10 @@ export function HopperPanel({ getMap }: HopperPanelProps) {
             name={p.name}
             custom
             onOpen={() => open(p.template)}
-            onRemove={() => remove(p)}
+            onEdit={() => {
+              setUrl(null);
+              setEditing(p);
+            }}
           />
         ))}
       </div>
@@ -118,10 +138,11 @@ interface TileProps {
   name: string;
   custom?: boolean;
   onOpen: () => void;
-  onRemove?: () => void;
+  /** Present only for user-defined tiles. */
+  onEdit?: () => void;
 }
 
-function Tile({ name, custom, onOpen, onRemove }: TileProps) {
+function Tile({ name, custom, onOpen, onEdit }: TileProps) {
   return (
     <div className="map-hopper-tile-wrap">
       <button
@@ -135,30 +156,40 @@ function Tile({ name, custom, onOpen, onRemove }: TileProps) {
         </span>
         <span className="map-hopper-tile-name">{name}</span>
       </button>
-      {onRemove && (
+      {onEdit && (
         <button
           type="button"
-          className="map-hopper-tile-remove"
-          title={`Usuń szablon ${name}`}
-          aria-label={`Usuń szablon ${name}`}
-          onClick={onRemove}
+          className="map-hopper-tile-edit"
+          title={`Edytuj szablon ${name}`}
+          aria-label={`Edytuj szablon ${name}`}
+          onClick={onEdit}
         >
-          ×
+          ✎
         </button>
       )}
     </div>
   );
 }
 
-interface AddTemplateFormProps {
-  onAdd: (name: string, template: string) => void;
+interface TemplateFormProps {
+  /** Preset being edited, or `null` when adding a new one. */
+  initial: CustomPreset | null;
+  onSave: (name: string, template: string) => void;
   onCancel: () => void;
+  /** Present only in edit mode. */
+  onRemove?: () => void;
 }
 
-function AddTemplateForm({ onAdd, onCancel }: AddTemplateFormProps) {
-  const [name, setName] = useState("");
-  const [template, setTemplate] = useState("");
+/**
+ * Full-panel form for adding or editing a custom template. Deletion is
+ * confirmed with {@link ConfirmDialog} drawn over the panel.
+ */
+function TemplateForm({ initial, onSave, onCancel, onRemove }: TemplateFormProps) {
+  const [name, setName] = useState(initial?.name ?? "");
+  const [template, setTemplate] = useState(initial?.template ?? "");
   const [error, setError] = useState<string | null>(null);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const urlId = useId();
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -170,13 +201,22 @@ function AddTemplateForm({ onAdd, onCancel }: AddTemplateFormProps) {
       setError("URL musi zaczynać się od http:// lub https:// i nie zawierać spacji.");
       return;
     }
-    onAdd(name, template);
+    onSave(name, template);
   }
 
   return (
     <form className="map-hopper-panel" onSubmit={handleSubmit}>
       <header className="map-hopper-header">
-        <h3>Nowy szablon</h3>
+        <h3>{initial ? "Edytuj szablon" : "Nowy szablon"}</h3>
+        {onRemove && (
+          <button
+            type="button"
+            className="map-hopper-button map-hopper-button-small map-hopper-button-danger"
+            onClick={() => setConfirmingRemove(true)}
+          >
+            Usuń
+          </button>
+        )}
       </header>
 
       <label className="map-hopper-field">
@@ -190,33 +230,19 @@ function AddTemplateForm({ onAdd, onCancel }: AddTemplateFormProps) {
         />
       </label>
 
-      <label className="map-hopper-field">
-        <span>URL</span>
+      <div className="map-hopper-field">
+        <div className="map-hopper-label-row">
+          <label htmlFor={urlId}>URL</label>
+          <InfoTooltip />
+        </div>
         <textarea
+          id={urlId}
           value={template}
           onChange={(e) => setTemplate(e.target.value)}
           placeholder="https://www.google.com/maps/@{lat},{lng},{zoom}z"
           rows={3}
           spellCheck={false}
         />
-      </label>
-
-      <div className="map-hopper-info">
-        <strong>Dostępne mapowania</strong>
-        <p>
-          W URL wpisz parametry w nawiasach klamrowych. Przy otwieraniu zostaną
-          zastąpione wartościami z bieżącego widoku mapy.
-        </p>
-        <dl>
-          {PLACEHOLDER_INFO.map((p) => (
-            <div key={p.key}>
-              <dt>
-                <code>{p.key}</code>
-              </dt>
-              <dd>{p.info}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
 
       {error && <div className="map-hopper-error">{error}</div>}
@@ -230,9 +256,150 @@ function AddTemplateForm({ onAdd, onCancel }: AddTemplateFormProps) {
           Anuluj
         </button>
         <button type="submit" className="map-hopper-button">
-          Dodaj
+          {initial ? "Zapisz" : "Dodaj"}
         </button>
       </div>
+
+      {onRemove && confirmingRemove && (
+        <ConfirmDialog
+          message={`Usunąć szablon „${initial?.name}”?`}
+          confirmLabel="Usuń"
+          onCancel={() => setConfirmingRemove(false)}
+          onConfirm={onRemove}
+        />
+      )}
     </form>
+  );
+}
+
+/**
+ * The "i" button next to the URL label. Hovering or focusing it shows the
+ * placeholder reference as a tooltip; clicking pins it open until the user
+ * clicks it again, clicks outside, or presses Escape.
+ */
+function InfoTooltip() {
+  const [hover, setHover] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const tooltipId = useId();
+  const open = hover || pinned;
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setPinned(false);
+        setHover(false);
+      }
+    }
+    function onPointerDown(e: PointerEvent) {
+      if (!ref.current?.contains(e.target as Node)) setPinned(false);
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
+
+  return (
+    <span
+      ref={ref}
+      className="map-hopper-tooltip-anchor"
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+    >
+      <button
+        type="button"
+        className={`map-hopper-info-toggle${open ? " is-active" : ""}`}
+        aria-label="Dostępne mapowania"
+        aria-expanded={open}
+        aria-describedby={open ? tooltipId : undefined}
+        onClick={() => setPinned((v) => !v)}
+        onFocus={() => setHover(true)}
+        onBlur={() => setHover(false)}
+      >
+        i
+      </button>
+      {open && (
+        <div className="map-hopper-tooltip map-hopper-info" role="tooltip" id={tooltipId}>
+          <strong>Dostępne mapowania</strong>
+          <p>
+            W URL wpisz parametry w nawiasach klamrowych. Przy otwieraniu
+            zostaną zastąpione wartościami z bieżącego widoku mapy.
+          </p>
+          <dl>
+            {PLACEHOLDER_INFO.map((p) => (
+              <div key={p.key}>
+                <dt>
+                  <code>{p.key}</code>
+                </dt>
+                <dd>{p.info}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+    </span>
+  );
+}
+
+interface ConfirmDialogProps {
+  message: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+/**
+ * Modal confirmation drawn over the panel (dimmed backdrop). Replaces
+ * `window.confirm`, which desktop webviews may not block on. Escape or a click
+ * on the backdrop cancels.
+ */
+function ConfirmDialog({ message, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps) {
+  const messageId = useId();
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onCancel();
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+
+  return (
+    <div
+      className="map-hopper-modal-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onCancel();
+      }}
+    >
+      <div
+        className="map-hopper-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-describedby={messageId}
+      >
+        <p id={messageId}>{message}</p>
+        <div className="map-hopper-actions">
+          <button
+            type="button"
+            className="map-hopper-button map-hopper-button-secondary"
+            onClick={onCancel}
+            autoFocus
+          >
+            Anuluj
+          </button>
+          <button
+            type="button"
+            className="map-hopper-button map-hopper-button-danger"
+            onClick={onConfirm}
+          >
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

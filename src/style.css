@@ -6,6 +6,9 @@
 }
 
 .map-hopper-panel {
+  position: relative;
+  min-height: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -87,25 +90,25 @@
   background: #27ae60;
 }
 
-.map-hopper-tile-remove {
+.map-hopper-tile-edit {
   position: absolute;
   top: 4px;
   right: 4px;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: none;
   border-radius: 50%;
   background: transparent;
   color: #999;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1;
   cursor: pointer;
 }
 
-.map-hopper-tile-remove:hover {
-  background: #fdecea;
-  color: #c0392b;
+.map-hopper-tile-edit:hover {
+  background: #e8f1fb;
+  color: #2f7ed8;
 }
 
 .map-hopper-field {
@@ -114,8 +117,66 @@
   gap: 4px;
 }
 
-.map-hopper-field span {
+.map-hopper-field span,
+.map-hopper-field label {
   font-weight: 600;
+}
+
+.map-hopper-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-hopper-info-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid #2f7ed8;
+  border-radius: 50%;
+  background: #fff;
+  color: #2f7ed8;
+  font: italic 600 11px Georgia, serif;
+  cursor: pointer;
+}
+
+.map-hopper-info-toggle:hover,
+.map-hopper-info-toggle.is-active {
+  background: #2f7ed8;
+  color: #fff;
+}
+
+.map-hopper-tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.map-hopper-tooltip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -40px;
+  z-index: 10;
+  width: 270px;
+  max-width: calc(100vw - 32px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  font-weight: normal;
+}
+
+/* Small arrow pointing at the "i" button. */
+.map-hopper-tooltip::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 44px;
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid #ddd;
+  border-left: 1px solid #ddd;
+  background: #fff;
+  transform: rotate(45deg);
 }
 
 .map-hopper-field input,
@@ -217,4 +278,39 @@
 
 .map-hopper-button-secondary:hover:not(:disabled) {
   background: #d3d7dc;
+}
+
+.map-hopper-button-danger {
+  background: #c0392b;
+}
+
+.map-hopper-button-danger:hover:not(:disabled) {
+  background: #a93226;
+}
+
+.map-hopper-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 80px 16px 16px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.map-hopper-modal {
+  width: 100%;
+  max-width: 280px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.map-hopper-modal p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.4;
 }
