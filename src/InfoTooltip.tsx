@@ -1,11 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { PLACEHOLDER_KEYS, t } from "./i18n";
 
-/**
- * The "i" button next to the URL label. Hovering or focusing it shows the
- * placeholder reference as a tooltip; clicking pins it open until the user
- * clicks it again, clicks outside, or presses Escape.
- */
 export const InfoTooltip = () => {
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);

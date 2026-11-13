@@ -5,19 +5,18 @@ import { InfoTooltip } from "./InfoTooltip";
 import { isValidTemplate } from "./viewport";
 
 export interface TemplateFormProps {
-  /** Preset being edited, or `null` when adding a new one. */
   initial: CustomPreset | null;
   onSave: (name: string, template: string) => void;
   onCancel: () => void;
-  /** Present only in edit mode. */
   onRemove?: () => void;
 }
 
-/**
- * Full-panel form for adding or editing a custom template. Deletion is
- * confirmed with {@link ConfirmDialog} drawn over the panel.
- */
-export const TemplateForm = ({ initial, onSave, onCancel, onRemove }: TemplateFormProps) => {
+export const TemplateForm = ({
+  initial,
+  onSave,
+  onCancel,
+  onRemove,
+}: TemplateFormProps) => {
   const [name, setName] = useState(initial?.name ?? "");
   const [template, setTemplate] = useState(initial?.template ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -112,12 +111,12 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-/**
- * Modal confirmation drawn over the panel (dimmed backdrop). Replaces
- * `window.confirm`, which desktop webviews may not block on. Escape or a click
- * on the backdrop cancels.
- */
-const ConfirmDialog = ({ message, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps) => {
+const ConfirmDialog = ({
+  message,
+  confirmLabel,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) => {
   const messageId = useId();
 
   useEffect(() => {
