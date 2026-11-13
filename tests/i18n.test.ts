@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { MESSAGES, PLACEHOLDER_KEYS, detectLocale } from "../src/i18n";
-import { PLACEHOLDERS, buildUrl, type MapView } from "../src/viewport";
+import { MESSAGES, detectLocale } from "../src/i18n";
+import type { MapView } from "../src/utils/mapView";
+import { PLACEHOLDERS, buildUrl } from "../src/utils/urlTemplate";
 
 describe("detectLocale", () => {
   it("defaults to English", () => {
@@ -24,7 +25,7 @@ describe("messages", () => {
   it("describe every placeholder buildUrl understands, in every locale", () => {
     for (const messages of Object.values(MESSAGES)) {
       expect(Object.keys(messages.placeholders).sort()).toEqual(
-        [...PLACEHOLDER_KEYS].sort(),
+        [...PLACEHOLDERS].sort(),
       );
     }
   });

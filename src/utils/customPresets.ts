@@ -1,5 +1,5 @@
-import type { MapAppPreset } from "./presets";
-import { isValidTemplate } from "./viewport";
+import type { MapAppPreset } from "../presets";
+import { isValidTemplate } from "./urlTemplate";
 
 /** A user-defined application, persisted in localStorage. */
 export interface CustomPreset extends MapAppPreset {

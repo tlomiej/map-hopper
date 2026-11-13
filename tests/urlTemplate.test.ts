@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildUrl, type MapView } from "../src/viewport";
+import type { MapView } from "../src/utils/mapView";
+import { buildUrl } from "../src/utils/urlTemplate";
 
 const view: MapView = {
   west: 19.9,

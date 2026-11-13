@@ -1,8 +1,8 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import type { CustomPreset } from "./customPresets";
+import type { CustomPreset } from "./utils/customPresets";
 import { t } from "./i18n";
 import { InfoTooltip } from "./InfoTooltip";
-import { isValidTemplate } from "./viewport";
+import { isValidTemplate } from "./utils/urlTemplate";
 
 export interface TemplateFormProps {
   initial: CustomPreset | null;

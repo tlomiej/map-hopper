@@ -6,10 +6,12 @@ import {
   loadCustomPresets,
   saveCustomPresets,
   type CustomPreset,
-} from "./customPresets";
+} from "./utils/customPresets";
 import { t } from "./i18n";
 import { TemplateForm } from "./TemplateForm";
-import { buildUrl, readView } from "./viewport";
+import { copyText } from "./utils/clipboard";
+import { readView } from "./utils/mapView";
+import { buildUrl } from "./utils/urlTemplate";
 
 export interface HopperPanelProps {
   /** Returns the GeoLibre map, or undefined when the control is not mounted. */
@@ -200,33 +202,4 @@ const Tile = ({ name, custom, onOpen, onCopy, onEdit }: TileProps) => {
       )}
     </div>
   );
-};
-
-/**
- * Write text to the clipboard. Falls back to a hidden textarea + execCommand
- * where the async Clipboard API is missing or denied (some desktop webviews).
- */
-const copyText = async (text: string): Promise<boolean> => {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fall through to the legacy path.
-  }
-  const ta = document.createElement("textarea");
-  ta.value = text;
-  ta.setAttribute("readonly", "");
-  ta.style.position = "fixed";
-  ta.style.opacity = "0";
-  document.body.appendChild(ta);
-  ta.select();
-  try {
-    return document.execCommand("copy");
-  } catch {
-    return false;
-  } finally {
-    ta.remove();
-  }
 };

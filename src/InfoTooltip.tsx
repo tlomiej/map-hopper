@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { PLACEHOLDER_KEYS, t } from "./i18n";
+import { t } from "./i18n";
+import { PLACEHOLDERS } from "./utils/urlTemplate";
 
 export const InfoTooltip = () => {
   const [hover, setHover] = useState(false);
@@ -51,7 +52,7 @@ export const InfoTooltip = () => {
           <strong>{t.placeholdersTitle}</strong>
           <p>{t.placeholdersIntro}</p>
           <dl>
-            {PLACEHOLDER_KEYS.map((key) => (
+            {PLACEHOLDERS.map((key) => (
               <div key={key}>
                 <dt>
                   <code>{key}</code>

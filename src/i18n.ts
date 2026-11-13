@@ -6,24 +6,9 @@
  * or misspelled key in a translation is a compile error.
  */
 
+import type { PlaceholderKey } from "./utils/urlTemplate";
+
 export type Locale = "en" | "pl";
-
-/** Placeholder names understood by `buildUrl`, in display order. */
-export const PLACEHOLDER_KEYS = [
-  "{lat}",
-  "{lng}",
-  "{zoom}",
-  "{zoomf}",
-  "{zoomgl}",
-  "{scale}",
-  "{west}",
-  "{south}",
-  "{east}",
-  "{north}",
-  "{bbox}",
-] as const;
-
-export type PlaceholderKey = (typeof PLACEHOLDER_KEYS)[number];
 
 const en = {
   // Map control
