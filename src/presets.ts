@@ -31,4 +31,9 @@ export const PRESETS: MapAppPreset[] = [
     template:
       "https://maps.apple.com/frame?center={lat}%2C{lng}&span={latspan}%2C{lngspan}",
   },
+  {
+    // map=lat,lng,zoom with the common 256 px web-map zoom.
+    name: "HERE WeGo",
+    template: "https://wego.here.com/?map={lat}%2C{lng}%2C{zoom}",
+  },
 ];
