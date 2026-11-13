@@ -23,7 +23,9 @@ export interface HopperPanelProps {
  * swap the whole panel for {@link TemplateForm}.
  */
 export const HopperPanel = ({ getMap }: HopperPanelProps) => {
-  const [custom, setCustom] = useState<CustomPreset[]>(() => loadCustomPresets());
+  const [custom, setCustom] = useState<CustomPreset[]>(() =>
+    loadCustomPresets(),
+  );
   /** `null` = tile list; `"new"` = add form; a preset = edit form. */
   const [editing, setEditing] = useState<CustomPreset | "new" | null>(null);
   const [url, setUrl] = useState<string | null>(null);
@@ -144,16 +146,6 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
       </div>
 
       {error && <div className="map-hopper-error">{error}</div>}
-      {url && (
-        <a
-          className="map-hopper-link"
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {url}
-        </a>
-      )}
     </div>
   );
 };
@@ -162,9 +154,7 @@ interface TileProps {
   name: string;
   custom?: boolean;
   onOpen: () => void;
-  /** Copies the URL the tile would open; resolves true on success. */
   onCopy: () => Promise<boolean>;
-  /** Present only for user-defined tiles. */
   onEdit?: () => void;
 }
 
