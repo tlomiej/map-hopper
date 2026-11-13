@@ -61,30 +61,116 @@
   word-break: break-word;
 }
 
-.map-hopper-custom summary {
-  cursor: pointer;
-  color: #555;
+.map-hopper-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.map-hopper-custom-form {
+.map-hopper-header h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.map-hopper-tile-wrap {
+  position: relative;
+  display: flex;
+}
+
+.map-hopper-tile-wrap .map-hopper-tile {
+  flex: 1;
+}
+
+.map-hopper-tile-custom .map-hopper-tile-badge {
+  background: #27ae60;
+}
+
+.map-hopper-tile-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #999;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.map-hopper-tile-remove:hover {
+  background: #fdecea;
+  color: #c0392b;
+}
+
+.map-hopper-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 4px;
 }
 
-.map-hopper-custom-form input {
+.map-hopper-field span {
+  font-weight: 600;
+}
+
+.map-hopper-field input,
+.map-hopper-field textarea {
   padding: 6px 8px;
   border: 1px solid #ccc;
   border-radius: 4px;
   font: inherit;
+  resize: vertical;
 }
 
-.map-hopper-hint {
-  margin: 0;
-  color: #777;
-  font-size: 11px;
+.map-hopper-field textarea {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+
+.map-hopper-info {
+  padding: 10px;
+  border-radius: 6px;
+  background: #f4f7fb;
+  font-size: 12px;
   line-height: 1.4;
+}
+
+.map-hopper-info p {
+  margin: 4px 0 8px;
+  color: #555;
+}
+
+.map-hopper-info dl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.map-hopper-info dl > div {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 6px;
+}
+
+.map-hopper-info dt,
+.map-hopper-info dd {
+  margin: 0;
+}
+
+.map-hopper-info code {
+  color: #2567b3;
+}
+
+.map-hopper-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .map-hopper-button {
@@ -113,4 +199,20 @@
 .map-hopper-link {
   word-break: break-all;
   font-size: 12px;
+}
+
+/* Modifiers last so they win over the base button rules. */
+.map-hopper-button-small {
+  padding: 5px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.map-hopper-button-secondary {
+  background: #e4e7eb;
+  color: #333;
+}
+
+.map-hopper-button-secondary:hover:not(:disabled) {
+  background: #d3d7dc;
 }

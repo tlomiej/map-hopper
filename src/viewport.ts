@@ -30,21 +30,29 @@ export function readView(map: MapLibreMap): MapView {
   };
 }
 
-/** Placeholders understood by {@link buildUrl}. */
-export const PLACEHOLDERS = [
-  "{lat}",
-  "{lon}",
-  "{lng}",
-  "{zoom}",
-  "{zoomf}",
-  "{zoomgl}",
-  "{west}",
-  "{south}",
-  "{east}",
-  "{north}",
-  "{bbox}",
-  "{scale}",
+/** Placeholders understood by {@link buildUrl}, with a Polish description. */
+export const PLACEHOLDER_INFO = [
+  { key: "{lat}", info: "szerokość geograficzna środka widoku (WGS84)" },
+  { key: "{lon}", info: "długość geograficzna środka widoku (WGS84)" },
+  { key: "{lng}", info: "to samo co {lon}" },
+  { key: "{zoom}", info: "zoom całkowity, standard 256 px (OSM, Google, Leaflet)" },
+  { key: "{zoomf}", info: "zoom ułamkowy, standard 256 px" },
+  { key: "{zoomgl}", info: "zoom MapLibre / Mapbox GL (512 px), np. Mapillary" },
+  { key: "{scale}", info: "mianownik skali, np. 2000 dla 1:2000" },
+  { key: "{west}", info: "zachodnia krawędź widoku" },
+  { key: "{south}", info: "południowa krawędź widoku" },
+  { key: "{east}", info: "wschodnia krawędź widoku" },
+  { key: "{north}", info: "północna krawędź widoku" },
+  { key: "{bbox}", info: "zasięg jako west,south,east,north" },
 ] as const;
+
+/** Placeholder names only, e.g. for compact hints. */
+export const PLACEHOLDERS = PLACEHOLDER_INFO.map((p) => p.key);
+
+/** True when the template is an http(s) URL that {@link buildUrl} accepts. */
+export function isValidTemplate(template: string): boolean {
+  return /^https?:\/\/\S+$/i.test(template.trim());
+}
 
 /** OGC standardized rendering pixel size (0.28 mm), in metres. */
 const OGC_PIXEL_SIZE_M = 0.00028;
