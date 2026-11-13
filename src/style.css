@@ -134,8 +134,10 @@
 
 .map-hopper-info {
   padding: 10px;
+  border: 1px solid #ddd;
   border-radius: 6px;
-  background: #f4f7fb;
+  background: #fff;
+  color: #333;
   font-size: 12px;
   line-height: 1.4;
 }
