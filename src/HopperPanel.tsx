@@ -27,21 +27,37 @@ export function HopperPanel({ getMap }: HopperPanelProps) {
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  function open(template: string) {
+  /** Build the URL for the current map view, reporting failures in the panel. */
+  function currentUrl(template: string): string | null {
     setError(null);
     setUrl(null);
     const map = getMap();
     if (!map) {
       setError("Mapa GeoLibre nie jest dostępna.");
-      return;
+      return null;
     }
     try {
       const next = buildUrl(template, readView(map));
       setUrl(next);
-      window.open(next, "_blank", "noopener,noreferrer");
+      return next;
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+      return null;
     }
+  }
+
+  function open(template: string) {
+    const next = currentUrl(template);
+    if (next) window.open(next, "_blank", "noopener,noreferrer");
+  }
+
+  /** Copy the URL the tile would open; resolves true on success. */
+  async function copy(template: string): Promise<boolean> {
+    const next = currentUrl(template);
+    if (!next) return false;
+    if (await copyText(next)) return true;
+    setError("Nie udało się skopiować linku do schowka.");
+    return false;
   }
 
   function updateCustom(next: CustomPreset[]) {
@@ -103,7 +119,12 @@ export function HopperPanel({ getMap }: HopperPanelProps) {
 
       <div className="map-hopper-tiles">
         {PRESETS.map((p) => (
-          <Tile key={p.name} name={p.name} onOpen={() => open(p.template)} />
+          <Tile
+            key={p.name}
+            name={p.name}
+            onOpen={() => open(p.template)}
+            onCopy={() => copy(p.template)}
+          />
         ))}
         {custom.map((p) => (
           <Tile
@@ -111,6 +132,7 @@ export function HopperPanel({ getMap }: HopperPanelProps) {
             name={p.name}
             custom
             onOpen={() => open(p.template)}
+            onCopy={() => copy(p.template)}
             onEdit={() => {
               setUrl(null);
               setEditing(p);
@@ -138,13 +160,38 @@ interface TileProps {
   name: string;
   custom?: boolean;
   onOpen: () => void;
+  /** Copies the URL the tile would open; resolves true on success. */
+  onCopy: () => Promise<boolean>;
   /** Present only for user-defined tiles. */
   onEdit?: () => void;
 }
 
-function Tile({ name, custom, onOpen, onEdit }: TileProps) {
+const COPY_ICON =
+  "M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z";
+const CHECK_ICON = "M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z";
+
+function Tile({ name, custom, onOpen, onCopy, onEdit }: TileProps) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 1500);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+
   return (
     <div className="map-hopper-tile-wrap">
+      <button
+        type="button"
+        className={`map-hopper-tile-copy${copied ? " is-copied" : ""}`}
+        title={copied ? "Skopiowano" : `Kopiuj link do ${name}`}
+        aria-label={`Kopiuj link do ${name}`}
+        onClick={async () => setCopied(await onCopy())}
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path fill="currentColor" d={copied ? CHECK_ICON : COPY_ICON} />
+        </svg>
+      </button>
       <button
         type="button"
         className={`map-hopper-tile${custom ? " map-hopper-tile-custom" : ""}`}
@@ -402,4 +449,33 @@ function ConfirmDialog({ message, confirmLabel, onConfirm, onCancel }: ConfirmDi
       </div>
     </div>
   );
+}
+
+/**
+ * Write text to the clipboard. Falls back to a hidden textarea + execCommand
+ * where the async Clipboard API is missing or denied (some desktop webviews).
+ */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to the legacy path.
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    ta.remove();
+  }
 }
