@@ -28,22 +28,18 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
   );
   /** `null` = tile list; `"new"` = add form; a preset = edit form. */
   const [editing, setEditing] = useState<CustomPreset | "new" | null>(null);
-  const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   /** Build the URL for the current map view, reporting failures in the panel. */
   const currentUrl = (template: string): string | null => {
     setError(null);
-    setUrl(null);
     const map = getMap();
     if (!map) {
       setError(t.mapUnavailable);
       return null;
     }
     try {
-      const next = buildUrl(template, readView(map));
-      setUrl(next);
-      return next;
+      return buildUrl(template, readView(map));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       return null;
@@ -113,7 +109,6 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
           className="map-hopper-button map-hopper-button-small"
           onClick={() => {
             setError(null);
-            setUrl(null);
             setEditing("new");
           }}
         >
@@ -137,10 +132,7 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
             custom
             onOpen={() => open(p.template)}
             onCopy={() => copy(p.template)}
-            onEdit={() => {
-              setUrl(null);
-              setEditing(p);
-            }}
+            onEdit={() => setEditing(p)}
           />
         ))}
       </div>
