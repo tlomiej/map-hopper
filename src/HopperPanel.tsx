@@ -8,15 +8,17 @@ export interface HopperPanelProps {
   getMap: () => MapLibreMap | undefined;
 }
 
-/** React body of the Map Hopper right-sidebar panel. */
+/**
+ * React body of the Map Hopper right-sidebar panel: one tile per configured
+ * application (click opens the current view there) plus a collapsible form
+ * for an ad-hoc URL template.
+ */
 export function HopperPanel({ getMap }: HopperPanelProps) {
-  const [name, setName] = useState(PRESETS[0].name);
-  const [template, setTemplate] = useState(PRESETS[0].template);
+  const [template, setTemplate] = useState("");
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function open(tpl: string) {
     setError(null);
     setUrl(null);
     const map = getMap();
@@ -25,7 +27,7 @@ export function HopperPanel({ getMap }: HopperPanelProps) {
       return;
     }
     try {
-      const next = buildUrl(template, readView(map));
+      const next = buildUrl(tpl, readView(map));
       setUrl(next);
       window.open(next, "_blank", "noopener,noreferrer");
     } catch (err) {
@@ -33,54 +35,30 @@ export function HopperPanel({ getMap }: HopperPanelProps) {
     }
   }
 
-  const label = name.trim();
+  function handleCustomSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    open(template);
+  }
 
   return (
-    <form className="map-hopper-panel" onSubmit={handleSubmit}>
-      <label className="map-hopper-field">
-        <span>Gotowe aplikacje</span>
-        <select
-          value={PRESETS.find((p) => p.template === template)?.name ?? ""}
-          onChange={(e) => {
-            const preset = PRESETS.find((p) => p.name === e.target.value);
-            if (!preset) return;
-            setName(preset.name);
-            setTemplate(preset.template);
-            setUrl(null);
-            setError(null);
-          }}
-        >
-          <option value="" disabled>
-            (własny szablon)
-          </option>
-          {PRESETS.map((p) => (
-            <option key={p.name} value={p.name}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="map-hopper-field">
-        <span>Nazwa aplikacji</span>
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      <label className="map-hopper-field">
-        <span>Szablon URL</span>
-        <input
-          type="text"
-          value={template}
-          onChange={(e) => setTemplate(e.target.value)}
-          spellCheck={false}
-        />
-      </label>
-      <p className="map-hopper-hint">Dostępne: {PLACEHOLDERS.join(" ")}</p>
-      <button type="submit" className="map-hopper-button">
-        {label ? `Otwórz widok w ${label}` : "Otwórz widok"}
-      </button>
+    <div className="map-hopper-panel">
+      <div className="map-hopper-tiles">
+        {PRESETS.map((p) => (
+          <button
+            key={p.name}
+            type="button"
+            className="map-hopper-tile"
+            title={`Otwórz bieżący widok w ${p.name}`}
+            onClick={() => open(p.template)}
+          >
+            <span className="map-hopper-tile-badge" aria-hidden="true">
+              {p.name.charAt(0).toUpperCase()}
+            </span>
+            <span className="map-hopper-tile-name">{p.name}</span>
+          </button>
+        ))}
+      </div>
+
       {error && <div className="map-hopper-error">{error}</div>}
       {url && (
         <a
@@ -92,6 +70,27 @@ export function HopperPanel({ getMap }: HopperPanelProps) {
           {url}
         </a>
       )}
-    </form>
+
+      <details className="map-hopper-custom">
+        <summary>Własny szablon URL</summary>
+        <form className="map-hopper-custom-form" onSubmit={handleCustomSubmit}>
+          <input
+            type="text"
+            value={template}
+            onChange={(e) => setTemplate(e.target.value)}
+            placeholder="https://example.com/?lat={lat}&lon={lon}&z={zoom}"
+            spellCheck={false}
+          />
+          <p className="map-hopper-hint">Dostępne: {PLACEHOLDERS.join(" ")}</p>
+          <button
+            type="submit"
+            className="map-hopper-button"
+            disabled={!template.trim()}
+          >
+            Otwórz widok
+          </button>
+        </form>
+      </details>
+    </div>
   );
 }
