@@ -9,7 +9,7 @@ export interface MapAppPreset {
 export const PRESETS: MapAppPreset[] = [
   {
     name: "OpenStreetMap",
-    template: "https://www.openstreetmap.org/#map={zoom}/{lat}/{lon}",
+    template: "https://www.openstreetmap.org/#map={zoom}/{lat}/{lng}",
   },
   {
     // Mapillary is a Mapbox GL / MapLibre app, so it takes the raw GL zoom.
@@ -23,6 +23,6 @@ export const PRESETS: MapAppPreset[] = [
   {
     name: "Geoportal (iMapNext)",
     template:
-      "https://mapy.geoportal.gov.pl/imapnext/imap/index.html?mapview={lat}%2C{lon}%2C{scale}s",
+      "https://mapy.geoportal.gov.pl/imapnext/imap/index.html?mapview={lat}%2C{lng}%2C{scale}s",
   },
 ];

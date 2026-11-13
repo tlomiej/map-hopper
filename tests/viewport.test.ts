@@ -7,14 +7,14 @@ const view: MapView = {
   east: 20.1,
   north: 50.1,
   lat: 50.05,
-  lon: 20.0,
+  lng: 20.0,
   zoom: 11.4,
 };
 
 describe("buildUrl", () => {
   it("fills centre and web-map zoom (MapLibre zoom + 1)", () => {
     expect(
-      buildUrl("https://www.openstreetmap.org/#map={zoom}/{lat}/{lon}", view),
+      buildUrl("https://www.openstreetmap.org/#map={zoom}/{lat}/{lng}", view),
     ).toBe("https://www.openstreetmap.org/#map=12/50.050000/20.000000");
   });
 

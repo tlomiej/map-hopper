@@ -20,10 +20,10 @@ function memoryStorage(initial: Record<string, string> = {}) {
 describe("custom presets", () => {
   it("round-trips saved presets", () => {
     const storage = memoryStorage();
-    const preset = createCustomPreset("  Google  ", " https://g.test/@{lat},{lon} ");
+    const preset = createCustomPreset("  Google  ", " https://g.test/@{lat},{lng} ");
     expect(saveCustomPresets([preset], storage)).toBe(true);
     expect(loadCustomPresets(storage)).toEqual([
-      { id: preset.id, name: "Google", template: "https://g.test/@{lat},{lon}" },
+      { id: preset.id, name: "Google", template: "https://g.test/@{lat},{lng}" },
     ]);
   });
 

@@ -7,7 +7,7 @@ export interface MapView {
   east: number;
   north: number;
   lat: number;
-  lon: number;
+  lng: number;
   /** MapLibre zoom (512 px tiles). */
   zoom: number;
 }
@@ -25,7 +25,7 @@ export function readView(map: MapLibreMap): MapView {
     east: clamp(b.getEast(), -180, 180),
     north: clamp(b.getNorth(), -90, 90),
     lat: c.lat,
-    lon: c.lng,
+    lng: c.lng,
     zoom: map.getZoom(),
   };
 }
@@ -33,8 +33,7 @@ export function readView(map: MapLibreMap): MapView {
 /** Placeholders understood by {@link buildUrl}, with a Polish description. */
 export const PLACEHOLDER_INFO = [
   { key: "{lat}", info: "szerokość geograficzna środka widoku (WGS84)" },
-  { key: "{lon}", info: "długość geograficzna środka widoku (WGS84)" },
-  { key: "{lng}", info: "to samo co {lon}" },
+  { key: "{lng}", info: "długość geograficzna środka widoku (WGS84)" },
   { key: "{zoom}", info: "zoom całkowity, standard 256 px (OSM, Google, Leaflet)" },
   { key: "{zoomf}", info: "zoom ułamkowy, standard 256 px" },
   { key: "{zoomgl}", info: "zoom MapLibre / Mapbox GL (512 px), np. Mapillary" },
@@ -74,7 +73,7 @@ export function scaleDenominator(view: MapView): number {
  *
  * `{zoom}` / `{zoomf}` use the common 256 px web-map convention (OSM, Google,
  * Leaflet), which is MapLibre zoom + 1. `{zoomgl}` is the raw MapLibre /
- * Mapbox GL zoom (512 px tiles), e.g. for Mapillary. `{lng}` aliases `{lon}`.
+ * Mapbox GL zoom (512 px tiles), e.g. for Mapillary.
  * `{bbox}` is `west,south,east,north`. `{scale}` is the rounded scale
  * denominator (see {@link scaleDenominator}).
  *
@@ -89,8 +88,7 @@ export function buildUrl(template: string, view: MapView): string {
   const webZoom = view.zoom + 1;
   const values: Record<string, string> = {
     lat: f(view.lat),
-    lon: f(view.lon),
-    lng: f(view.lon),
+    lng: f(view.lng),
     zoom: String(Math.round(webZoom)),
     zoomf: webZoom.toFixed(2),
     zoomgl: view.zoom.toFixed(2),

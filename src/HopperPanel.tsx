@@ -195,7 +195,7 @@ function AddTemplateForm({ onAdd, onCancel }: AddTemplateFormProps) {
         <textarea
           value={template}
           onChange={(e) => setTemplate(e.target.value)}
-          placeholder="https://www.google.com/maps/@{lat},{lon},{zoom}z"
+          placeholder="https://www.google.com/maps/@{lat},{lng},{zoom}z"
           rows={3}
           spellCheck={false}
         />
