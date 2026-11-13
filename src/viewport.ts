@@ -1,4 +1,5 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
+import { PLACEHOLDER_KEYS, t } from "./i18n";
 
 /** Visible map extent and centre, in WGS84 degrees. */
 export interface MapView {
@@ -30,23 +31,8 @@ export const readView = (map: MapLibreMap): MapView => {
   };
 };
 
-/** Placeholders understood by {@link buildUrl}, with a Polish description. */
-export const PLACEHOLDER_INFO = [
-  { key: "{lat}", info: "szerokość geograficzna środka widoku (WGS84)" },
-  { key: "{lng}", info: "długość geograficzna środka widoku (WGS84)" },
-  { key: "{zoom}", info: "zoom całkowity, standard 256 px (OSM, Google, Leaflet)" },
-  { key: "{zoomf}", info: "zoom ułamkowy, standard 256 px" },
-  { key: "{zoomgl}", info: "zoom MapLibre / Mapbox GL (512 px), np. Mapillary" },
-  { key: "{scale}", info: "mianownik skali, np. 2000 dla 1:2000" },
-  { key: "{west}", info: "zachodnia krawędź widoku" },
-  { key: "{south}", info: "południowa krawędź widoku" },
-  { key: "{east}", info: "wschodnia krawędź widoku" },
-  { key: "{north}", info: "północna krawędź widoku" },
-  { key: "{bbox}", info: "zasięg jako west,south,east,north" },
-] as const;
-
-/** Placeholder names only, e.g. for compact hints. */
-export const PLACEHOLDERS = PLACEHOLDER_INFO.map((p) => p.key);
+/** Placeholders understood by {@link buildUrl}; descriptions live in ./i18n. */
+export const PLACEHOLDERS = PLACEHOLDER_KEYS;
 
 /** True when the template is an http(s) URL that {@link buildUrl} accepts. */
 export const isValidTemplate = (template: string): boolean => {
@@ -82,7 +68,7 @@ export const scaleDenominator = (view: MapView): number => {
 export const buildUrl = (template: string, view: MapView): string => {
   const trimmed = template.trim();
   if (!/^https?:\/\//i.test(trimmed)) {
-    throw new Error("Szablon musi zaczynać się od http:// lub https://");
+    throw new Error(t.templateNotHttp);
   }
   const f = (n: number) => n.toFixed(6);
   const webZoom = view.zoom + 1;

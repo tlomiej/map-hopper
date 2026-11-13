@@ -7,6 +7,7 @@ import {
   saveCustomPresets,
   type CustomPreset,
 } from "./customPresets";
+import { t } from "./i18n";
 import { TemplateForm } from "./TemplateForm";
 import { buildUrl, readView } from "./viewport";
 
@@ -18,7 +19,7 @@ export interface HopperPanelProps {
 /**
  * React body of the Map Hopper right-sidebar panel. The list view shows one
  * tile per application (built-in and user-defined); clicking a tile opens the
- * current view there. "Dodaj własny szablon" and a custom tile's edit button
+ * current view there. The "add template" button and a custom tile's edit button
  * swap the whole panel for {@link TemplateForm}.
  */
 export const HopperPanel = ({ getMap }: HopperPanelProps) => {
@@ -34,7 +35,7 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
     setUrl(null);
     const map = getMap();
     if (!map) {
-      setError("Mapa GeoLibre nie jest dostępna.");
+      setError(t.mapUnavailable);
       return null;
     }
     try {
@@ -57,14 +58,14 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
     const next = currentUrl(template);
     if (!next) return false;
     if (await copyText(next)) return true;
-    setError("Nie udało się skopiować linku do schowka.");
+    setError(t.copyFailed);
     return false;
   };
 
   const updateCustom = (next: CustomPreset[]) => {
     setCustom(next);
     if (!saveCustomPresets(next)) {
-      setError("Nie udało się zapisać szablonów w pamięci lokalnej.");
+      setError(t.saveFailed);
     }
   };
 
@@ -104,7 +105,7 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
   return (
     <div className="map-hopper-panel">
       <header className="map-hopper-header">
-        <h3>Aplikacje</h3>
+        <h3>{t.apps}</h3>
         <button
           type="button"
           className="map-hopper-button map-hopper-button-small"
@@ -114,7 +115,7 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
             setEditing("new");
           }}
         >
-          + Dodaj własny szablon
+          {t.addTemplate}
         </button>
       </header>
 
@@ -176,8 +177,8 @@ const Tile = ({ name, custom, onOpen, onCopy, onEdit }: TileProps) => {
 
   useEffect(() => {
     if (!copied) return;
-    const t = window.setTimeout(() => setCopied(false), 1500);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => setCopied(false), 1500);
+    return () => window.clearTimeout(timer);
   }, [copied]);
 
   return (
@@ -185,8 +186,8 @@ const Tile = ({ name, custom, onOpen, onCopy, onEdit }: TileProps) => {
       <button
         type="button"
         className={`map-hopper-tile-copy${copied ? " is-copied" : ""}`}
-        title={copied ? "Skopiowano" : `Kopiuj link do ${name}`}
-        aria-label={`Kopiuj link do ${name}`}
+        title={copied ? t.copied : t.copyLink(name)}
+        aria-label={t.copyLink(name)}
         onClick={async () => setCopied(await onCopy())}
       >
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
@@ -196,7 +197,7 @@ const Tile = ({ name, custom, onOpen, onCopy, onEdit }: TileProps) => {
       <button
         type="button"
         className={`map-hopper-tile${custom ? " map-hopper-tile-custom" : ""}`}
-        title={`Otwórz bieżący widok w ${name}`}
+        title={t.openIn(name)}
         onClick={onOpen}
       >
         <span className="map-hopper-tile-badge" aria-hidden="true">
@@ -208,8 +209,8 @@ const Tile = ({ name, custom, onOpen, onCopy, onEdit }: TileProps) => {
         <button
           type="button"
           className="map-hopper-tile-edit"
-          title={`Edytuj szablon ${name}`}
-          aria-label={`Edytuj szablon ${name}`}
+          title={t.editTemplate(name)}
+          aria-label={t.editTemplate(name)}
           onClick={onEdit}
         >
           ✎

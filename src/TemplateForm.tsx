@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import type { CustomPreset } from "./customPresets";
+import { t } from "./i18n";
 import { InfoTooltip } from "./InfoTooltip";
 import { isValidTemplate } from "./viewport";
 
@@ -26,11 +27,11 @@ export const TemplateForm = ({ initial, onSave, onCancel, onRemove }: TemplateFo
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError("Podaj nazwę aplikacji.");
+      setError(t.nameRequired);
       return;
     }
     if (!isValidTemplate(template)) {
-      setError("URL musi zaczynać się od http:// lub https:// i nie zawierać spacji.");
+      setError(t.urlInvalid);
       return;
     }
     onSave(name, template);
@@ -39,32 +40,32 @@ export const TemplateForm = ({ initial, onSave, onCancel, onRemove }: TemplateFo
   return (
     <form className="map-hopper-panel" onSubmit={handleSubmit}>
       <header className="map-hopper-header">
-        <h3>{initial ? "Edytuj szablon" : "Nowy szablon"}</h3>
+        <h3>{initial ? t.editTemplateTitle : t.newTemplate}</h3>
         {onRemove && (
           <button
             type="button"
             className="map-hopper-button map-hopper-button-small map-hopper-button-danger"
             onClick={() => setConfirmingRemove(true)}
           >
-            Usuń
+            {t.remove}
           </button>
         )}
       </header>
 
       <label className="map-hopper-field">
-        <span>Nazwa</span>
+        <span>{t.name}</span>
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="np. Google Maps"
+          placeholder={t.namePlaceholder}
           autoFocus
         />
       </label>
 
       <div className="map-hopper-field">
         <div className="map-hopper-label-row">
-          <label htmlFor={urlId}>URL</label>
+          <label htmlFor={urlId}>{t.url}</label>
           <InfoTooltip />
         </div>
         <textarea
@@ -85,17 +86,17 @@ export const TemplateForm = ({ initial, onSave, onCancel, onRemove }: TemplateFo
           className="map-hopper-button map-hopper-button-secondary"
           onClick={onCancel}
         >
-          Anuluj
+          {t.cancel}
         </button>
         <button type="submit" className="map-hopper-button">
-          {initial ? "Zapisz" : "Dodaj"}
+          {initial ? t.save : t.add}
         </button>
       </div>
 
       {onRemove && confirmingRemove && (
         <ConfirmDialog
-          message={`Usunąć szablon „${initial?.name}”?`}
-          confirmLabel="Usuń"
+          message={t.confirmRemove(initial?.name ?? "")}
+          confirmLabel={t.remove}
           onCancel={() => setConfirmingRemove(false)}
           onConfirm={onRemove}
         />
@@ -148,7 +149,7 @@ const ConfirmDialog = ({ message, confirmLabel, onConfirm, onCancel }: ConfirmDi
             onClick={onCancel}
             autoFocus
           >
-            Anuluj
+            {t.cancel}
           </button>
           <button
             type="button"

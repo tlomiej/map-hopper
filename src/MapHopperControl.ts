@@ -1,4 +1,5 @@
 import type { IControl, Map as MapLibreMap } from "maplibre-gl";
+import { t } from "./i18n";
 
 const ICON =
   '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" ' +
@@ -26,7 +27,7 @@ export class MapHopperControl implements IControl {
       "maplibregl-ctrl maplibregl-ctrl-group map-hopper-ctrl";
     const button = document.createElement("button");
     button.type = "button";
-    button.title = "Map Hopper: otwórz widok w innej aplikacji";
+    button.title = t.controlTitle;
     button.setAttribute("aria-label", button.title);
     button.innerHTML = ICON;
     button.addEventListener("click", () => this._onClick());

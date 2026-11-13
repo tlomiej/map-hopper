@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { PLACEHOLDER_INFO } from "./viewport";
+import { PLACEHOLDER_KEYS, t } from "./i18n";
 
 /**
  * The "i" button next to the URL label. Hovering or focusing it shows the
@@ -42,7 +42,7 @@ export const InfoTooltip = () => {
       <button
         type="button"
         className={`map-hopper-info-toggle${open ? " is-active" : ""}`}
-        aria-label="Dostępne mapowania"
+        aria-label={t.placeholdersTitle}
         aria-expanded={open}
         aria-describedby={open ? tooltipId : undefined}
         onClick={() => setPinned((v) => !v)}
@@ -53,18 +53,15 @@ export const InfoTooltip = () => {
       </button>
       {open && (
         <div className="map-hopper-tooltip map-hopper-info" role="tooltip" id={tooltipId}>
-          <strong>Dostępne mapowania</strong>
-          <p>
-            W URL wpisz parametry w nawiasach klamrowych. Przy otwieraniu
-            zostaną zastąpione wartościami z bieżącego widoku mapy.
-          </p>
+          <strong>{t.placeholdersTitle}</strong>
+          <p>{t.placeholdersIntro}</p>
           <dl>
-            {PLACEHOLDER_INFO.map((p) => (
-              <div key={p.key}>
+            {PLACEHOLDER_KEYS.map((key) => (
+              <div key={key}>
                 <dt>
-                  <code>{p.key}</code>
+                  <code>{key}</code>
                 </dt>
-                <dd>{p.info}</dd>
+                <dd>{t.placeholders[key]}</dd>
               </div>
             ))}
           </dl>
