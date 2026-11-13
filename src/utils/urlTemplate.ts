@@ -14,6 +14,8 @@ export const PLACEHOLDERS = [
   "{east}",
   "{north}",
   "{bbox}",
+  "{latspan}",
+  "{lngspan}",
 ] as const;
 
 export type PlaceholderKey = (typeof PLACEHOLDERS)[number];
@@ -30,7 +32,8 @@ export const isValidTemplate = (template: string): boolean => {
  * Leaflet), which is MapLibre zoom + 1. `{zoomgl}` is the raw MapLibre /
  * Mapbox GL zoom (512 px tiles), e.g. for Mapillary.
  * `{bbox}` is `west,south,east,north`. `{scale}` is the rounded scale
- * denominator (see {@link scaleDenominator}).
+ * denominator (see {@link scaleDenominator}). `{latspan}` / `{lngspan}` are the
+ * view's height / width in degrees (e.g. Apple Maps `span`).
  *
  * @throws Error when the template is not an http(s) URL.
  */
@@ -53,6 +56,9 @@ export const buildUrl = (template: string, view: MapView): string => {
     north: f(view.north),
     bbox: [view.west, view.south, view.east, view.north].map(f).join(","),
     scale: String(Math.round(scaleDenominator(view))),
+    latspan: f(view.north - view.south),
+    // A view crossing the antimeridian has east < west.
+    lngspan: f(view.east >= view.west ? view.east - view.west : view.east - view.west + 360),
   };
   return trimmed.replace(/\{(\w+)\}/g, (match, key: string) =>
     key in values ? values[key] : match,

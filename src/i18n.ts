@@ -58,6 +58,8 @@ const en = {
     "{east}": "eastern edge of the view",
     "{north}": "northern edge of the view",
     "{bbox}": "extent as west,south,east,north",
+    "{latspan}": "view height in degrees (north − south), e.g. Apple Maps span",
+    "{lngspan}": "view width in degrees (east − west)",
   } satisfies Record<PlaceholderKey, string>,
 };
 
@@ -106,6 +108,8 @@ const pl: Messages = {
     "{east}": "wschodnia krawędź widoku",
     "{north}": "północna krawędź widoku",
     "{bbox}": "zasięg jako west,south,east,north",
+    "{latspan}": "wysokość widoku w stopniach (północ − południe), np. span w Apple Maps",
+    "{lngspan}": "szerokość widoku w stopniach (wschód − zachód)",
   },
 };
 

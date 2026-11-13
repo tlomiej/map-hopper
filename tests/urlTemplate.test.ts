@@ -42,6 +42,19 @@ describe("buildUrl", () => {
     );
   });
 
+  it("fills the view span in degrees (Apple Maps)", () => {
+    expect(buildUrl("https://x.test/?span={latspan},{lngspan}", view)).toBe(
+      "https://x.test/?span=0.100000,0.200000",
+    );
+  });
+
+  it("measures lngspan across the antimeridian", () => {
+    const wrapped: MapView = { ...view, west: 179.9, east: -179.9 };
+    expect(buildUrl("https://x.test/?w={lngspan}", wrapped)).toBe(
+      "https://x.test/?w=0.200000",
+    );
+  });
+
   it("leaves unknown placeholders untouched", () => {
     expect(buildUrl("https://x.test/{foo}", view)).toBe("https://x.test/{foo}");
   });

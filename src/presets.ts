@@ -25,4 +25,10 @@ export const PRESETS: MapAppPreset[] = [
     template:
       "https://mapy.geoportal.gov.pl/imapnext/imap/index.html?mapview={lat}%2C{lng}%2C{scale}s",
   },
+  {
+    // Apple Maps sets the zoom via span = visible height,width in degrees.
+    name: "Apple Maps",
+    template:
+      "https://maps.apple.com/frame?center={lat}%2C{lng}&span={latspan}%2C{lngspan}",
+  },
 ];
