@@ -56,9 +56,4 @@ export const PRESETS: MapAppPreset[] = [
     name: "Yandex Maps",
     template: "https://yandex.com/maps/?ll={lng}%2C{lat}&z={zoom}",
   },
-  {
-    // ll=lat,lng, zoom with the common 256 px web-map zoom.
-    name: "Waze",
-    template: "https://www.waze.com/ul?ll={lat}%2C{lng}&zoom={zoom}",
-  },
 ];
