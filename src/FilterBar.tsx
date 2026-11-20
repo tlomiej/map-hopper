@@ -7,7 +7,6 @@ import { t } from "./i18n";
 export interface FilterBarProps {
   /** Current filter text. */
   query: string;
-  /** Called whenever the filter text changes. */
   onQueryChange: (query: string) => void;
 }
 
