@@ -1,6 +1,7 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useState } from "react";
 import { FilterBar } from "./FilterBar";
+import { Icon } from "./icons/Icon";
 import { t } from "./i18n";
 import { PRESETS } from "./presets";
 import { TemplateForm } from "./TemplateForm";
@@ -129,18 +130,7 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
               setEditing("new");
             }}
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
+            <Icon name="add" size={18} />
           </button>
         </div>
       </header>
@@ -182,10 +172,6 @@ interface TileProps {
   onEdit?: () => void;
 }
 
-const COPY_ICON =
-  "M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z";
-const CHECK_ICON = "M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z";
-
 const Tile = ({ name, custom, onOpen, onCopy, onEdit }: TileProps) => {
   const [copied, setCopied] = useState(false);
 
@@ -204,9 +190,7 @@ const Tile = ({ name, custom, onOpen, onCopy, onEdit }: TileProps) => {
         aria-label={t.copyLink(name)}
         onClick={async () => setCopied(await onCopy())}
       >
-        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-          <path fill="currentColor" d={copied ? CHECK_ICON : COPY_ICON} />
-        </svg>
+        <Icon name={copied ? "check" : "copy"} size={14} />
       </button>
       <button
         type="button"
@@ -227,7 +211,7 @@ const Tile = ({ name, custom, onOpen, onCopy, onEdit }: TileProps) => {
           aria-label={t.editTemplate(name)}
           onClick={onEdit}
         >
-          ✎
+          <Icon name="edit" size={14} />
         </button>
       )}
     </div>
