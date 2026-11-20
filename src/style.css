@@ -1,8 +1,79 @@
+/* ── Theme tokens ─────────────────────────────────────────────
+   Defined on the panel (and the map control) so every element
+   inherits them. Dark values follow the system preference via
+   `prefers-color-scheme`, same convention as the GeoLibre
+   plugin template. */
+
+.map-hopper-panel {
+  --mh-text: #333;
+  --mh-muted: #888;
+  --mh-faint: #999;
+  --mh-icon: #666;
+  --mh-border: #ddd;
+  --mh-input-border: #ccc;
+  --mh-tile-bg: #fff;
+  --mh-hover-bg: #e8f1fb;
+  --mh-hover-neutral: #eee;
+  --mh-accent: #2f7ed8;
+  --mh-accent-hover: #2567b3;
+  --mh-accent-ring: rgba(47, 126, 216, 0.2);
+  --mh-accent-soft: rgba(47, 126, 216, 0.15);
+  --mh-success: #27ae60;
+  --mh-danger: #c0392b;
+  --mh-danger-hover: #a93226;
+  --mh-secondary-bg: #e4e7eb;
+  --mh-secondary-hover: #d3d7dc;
+  --mh-disabled-bg: #9bbbe0;
+  --mh-badge-text: #fff;
+  --mh-code: #2567b3;
+  --mh-info-text: #555;
+  --mh-backdrop: rgba(0, 0, 0, 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  .map-hopper-panel {
+    --mh-text: #e5e7eb;
+    --mh-muted: #9ca3af;
+    --mh-faint: #9ca3af;
+    --mh-icon: #9ca3af;
+    --mh-border: #374151;
+    --mh-input-border: #4b5563;
+    --mh-tile-bg: #1f2937;
+    --mh-hover-bg: rgba(74, 144, 217, 0.18);
+    --mh-hover-neutral: rgba(255, 255, 255, 0.1);
+    --mh-accent: #4a90d9;
+    --mh-accent-hover: #5a9fe5;
+    --mh-accent-ring: rgba(74, 144, 217, 0.4);
+    --mh-accent-soft: rgba(74, 144, 217, 0.25);
+    --mh-success: #34d17b;
+    --mh-danger: #ef5350;
+    --mh-danger-hover: #e57373;
+    --mh-secondary-bg: #374151;
+    --mh-secondary-hover: #4b5563;
+    --mh-disabled-bg: #4b5563;
+    --mh-badge-text: #fff;
+    --mh-code: #7cb3f0;
+    --mh-info-text: #cbd5e1;
+    --mh-backdrop: rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* Map control button icon follows the theme too. */
+.map-hopper-ctrl {
+  --mh-ctrl-icon: #333;
+}
+
+@media (prefers-color-scheme: dark) {
+  .map-hopper-ctrl {
+    --mh-ctrl-icon: #e5e7eb;
+  }
+}
+
 .map-hopper-ctrl button {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #333;
+  color: var(--mh-ctrl-icon);
 }
 
 .map-hopper-panel {
@@ -14,6 +85,7 @@
   gap: 10px;
   padding: 12px;
   font-size: 13px;
+  color: var(--mh-text);
 }
 
 .map-hopper-tiles {
@@ -28,10 +100,10 @@
   align-items: center;
   gap: 8px;
   padding: 18px 8px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--mh-border);
   border-radius: 6px;
-  background: #fff;
-  color: #333;
+  background: var(--mh-tile-bg);
+  color: var(--mh-text);
   font: inherit;
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
@@ -39,8 +111,8 @@
 
 .map-hopper-tile:hover,
 .map-hopper-tile:focus-visible {
-  border-color: #2f7ed8;
-  box-shadow: 0 0 0 2px rgba(47, 126, 216, 0.2);
+  border-color: var(--mh-accent);
+  box-shadow: 0 0 0 2px var(--mh-accent-ring);
   outline: none;
 }
 
@@ -51,8 +123,8 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #2f7ed8;
-  color: #fff;
+  background: var(--mh-accent);
+  color: var(--mh-badge-text);
   font-weight: 600;
   font-size: 20px;
 }
@@ -75,6 +147,7 @@
   margin: 0;
   font-size: 15px;
   font-weight: 600;
+  color: var(--mh-text);
 }
 
 .map-hopper-tile-wrap {
@@ -87,7 +160,7 @@
 }
 
 .map-hopper-tile-custom .map-hopper-tile-badge {
-  background: #27ae60;
+  background: var(--mh-success);
 }
 
 .map-hopper-tile-copy {
@@ -103,7 +176,7 @@
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: #999;
+  color: var(--mh-faint);
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.15s;
@@ -117,12 +190,12 @@
 }
 
 .map-hopper-tile-copy:hover {
-  background: #e8f1fb;
-  color: #2f7ed8;
+  background: var(--mh-hover-bg);
+  color: var(--mh-accent);
 }
 
 .map-hopper-tile-copy.is-copied {
-  color: #27ae60;
+  color: var(--mh-success);
 }
 
 .map-hopper-tile-edit {
@@ -135,15 +208,15 @@
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: #999;
+  color: var(--mh-faint);
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
 }
 
 .map-hopper-tile-edit:hover {
-  background: #e8f1fb;
-  color: #2f7ed8;
+  background: var(--mh-hover-bg);
+  color: var(--mh-accent);
 }
 
 .map-hopper-field {
@@ -170,18 +243,18 @@
   width: 18px;
   height: 18px;
   padding: 0;
-  border: 1px solid #2f7ed8;
+  border: 1px solid var(--mh-accent);
   border-radius: 50%;
-  background: #fff;
-  color: #2f7ed8;
+  background: var(--mh-tile-bg);
+  color: var(--mh-accent);
   font: italic 600 11px Georgia, serif;
   cursor: pointer;
 }
 
 .map-hopper-info-toggle:hover,
 .map-hopper-info-toggle.is-active {
-  background: #2f7ed8;
-  color: #fff;
+  background: var(--mh-accent);
+  color: var(--mh-badge-text);
 }
 
 .map-hopper-tooltip-anchor {
@@ -208,17 +281,19 @@
   left: 44px;
   width: 10px;
   height: 10px;
-  border-top: 1px solid #ddd;
-  border-left: 1px solid #ddd;
-  background: #fff;
+  border-top: 1px solid var(--mh-border);
+  border-left: 1px solid var(--mh-border);
+  background: var(--mh-tile-bg);
   transform: rotate(45deg);
 }
 
 .map-hopper-field input,
 .map-hopper-field textarea {
   padding: 6px 8px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--mh-input-border);
   border-radius: 4px;
+  background: var(--mh-tile-bg);
+  color: var(--mh-text);
   font: inherit;
   resize: vertical;
 }
@@ -230,17 +305,17 @@
 
 .map-hopper-info {
   padding: 10px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--mh-border);
   border-radius: 6px;
-  background: #fff;
-  color: #333;
+  background: var(--mh-tile-bg);
+  color: var(--mh-text);
   font-size: 12px;
   line-height: 1.4;
 }
 
 .map-hopper-info p {
   margin: 4px 0 8px;
-  color: #555;
+  color: var(--mh-info-text);
 }
 
 .map-hopper-info dl {
@@ -262,7 +337,7 @@
 }
 
 .map-hopper-info code {
-  color: #2567b3;
+  color: var(--mh-code);
 }
 
 .map-hopper-actions {
@@ -275,23 +350,23 @@
   padding: 7px 12px;
   border: none;
   border-radius: 4px;
-  background: #2f7ed8;
-  color: #fff;
+  background: var(--mh-accent);
+  color: var(--mh-badge-text);
   font: inherit;
   cursor: pointer;
 }
 
 .map-hopper-button:disabled {
-  background: #9bbbe0;
+  background: var(--mh-disabled-bg);
   cursor: default;
 }
 
 .map-hopper-button:hover:not(:disabled) {
-  background: #2567b3;
+  background: var(--mh-accent-hover);
 }
 
 .map-hopper-error {
-  color: #c0392b;
+  color: var(--mh-danger);
 }
 
 .map-hopper-link {
@@ -307,20 +382,20 @@
 }
 
 .map-hopper-button-secondary {
-  background: #e4e7eb;
-  color: #333;
+  background: var(--mh-secondary-bg);
+  color: var(--mh-text);
 }
 
 .map-hopper-button-secondary:hover:not(:disabled) {
-  background: #d3d7dc;
+  background: var(--mh-secondary-hover);
 }
 
 .map-hopper-button-danger {
-  background: #c0392b;
+  background: var(--mh-danger);
 }
 
 .map-hopper-button-danger:hover:not(:disabled) {
-  background: #a93226;
+  background: var(--mh-danger-hover);
 }
 
 .map-hopper-modal-backdrop {
@@ -331,7 +406,7 @@
   align-items: flex-start;
   justify-content: center;
   padding: 80px 16px 16px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--mh-backdrop);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
@@ -341,8 +416,8 @@
   max-width: 280px;
   padding: 16px;
   border-radius: 8px;
-  background: #fff;
-  color: #333;
+  background: var(--mh-tile-bg);
+  color: var(--mh-text);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
@@ -380,18 +455,18 @@
   border: none;
   border-radius: 4px;
   background: transparent;
-  color: #666;
+  color: var(--mh-icon);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 
 .map-hopper-filter-toggle:hover,
 .map-hopper-filter.is-open .map-hopper-filter-toggle {
-  background: #e8f1fb;
-  color: #2f7ed8;
+  background: var(--mh-hover-bg);
+  color: var(--mh-accent);
 }
 
-/* Input expands to the right: width 0 → flexible, clipped while closed. */
+/* Input expands to the right: width 0 → fixed, clipped while closed. */
 .map-hopper-filter-input-wrap {
   display: flex;
   align-items: center;
@@ -406,11 +481,11 @@
 .map-hopper-filter.is-open .map-hopper-filter-input-wrap {
   width: 150px;
   opacity: 1;
-  border-bottom-color: #ccc;
+  border-bottom-color: var(--mh-input-border);
 }
 
 .map-hopper-filter.is-open .map-hopper-filter-input-wrap:focus-within {
-  border-bottom-color: #2f7ed8;
+  border-bottom-color: var(--mh-accent);
 }
 
 .map-hopper-filter-input {
@@ -421,7 +496,11 @@
   outline: none;
   font: inherit;
   background: transparent;
-  color: #333;
+  color: var(--mh-text);
+}
+
+.map-hopper-filter-input::placeholder {
+  color: var(--mh-muted);
 }
 
 .map-hopper-filter-clear {
@@ -435,13 +514,13 @@
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: #999;
+  color: var(--mh-faint);
   cursor: pointer;
 }
 
 .map-hopper-filter-clear:hover {
-  background: #eee;
-  color: #333;
+  background: var(--mh-hover-neutral);
+  color: var(--mh-text);
 }
 
 /* ── Add-template button: bold plus icon, tooltip on hover ──── */
@@ -456,14 +535,14 @@
   padding: 0;
   border: none;
   border-radius: 6px;
-  background: #2f7ed8;
-  color: #fff;
+  background: var(--mh-accent);
+  color: var(--mh-badge-text);
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
 }
 
 .map-hopper-add:hover {
-  background: #2567b3;
+  background: var(--mh-accent-hover);
 }
 
 .map-hopper-add:active {
@@ -472,7 +551,7 @@
 
 .map-hopper-add:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(47, 126, 216, 0.35);
+  box-shadow: 0 0 0 2px var(--mh-accent-ring);
 }
 
 /* ── Empty filter result ────────────────────────────────────── */
@@ -481,6 +560,6 @@
   grid-column: 1 / -1;
   padding: 16px 8px;
   text-align: center;
-  color: #888;
+  color: var(--mh-muted);
   font-style: italic;
 }
