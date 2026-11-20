@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
+import { useEffect, useState } from "react";
+import { FilterBar } from "./FilterBar";
+import { t } from "./i18n";
 import { PRESETS } from "./presets";
+import { TemplateForm } from "./TemplateForm";
+import { copyText } from "./utils/clipboard";
 import {
   createCustomPreset,
   loadCustomPresets,
   saveCustomPresets,
   type CustomPreset,
 } from "./utils/customPresets";
-import { t } from "./i18n";
-import { TemplateForm } from "./TemplateForm";
-import { copyText } from "./utils/clipboard";
 import { readView } from "./utils/mapView";
 import { buildUrl } from "./utils/urlTemplate";
 
@@ -31,6 +32,8 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
   /** `null` = tile list; `"new"` = add form; a preset = edit form. */
   const [editing, setEditing] = useState<CustomPreset | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Live filter text for the tile list; empty string shows everything. */
+  const [filter, setFilter] = useState("");
 
   /** Build the URL for the current map view, reporting failures in the panel. */
   const currentUrl = (template: string): string | null => {
@@ -69,6 +72,14 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
     }
   };
 
+  /** Case-insensitive substring match on the preset name. */
+  const matches = (name: string): boolean =>
+    name.toLowerCase().includes(filter.trim().toLowerCase());
+
+  const filteredPresets = PRESETS.filter((p) => matches(p.name));
+  const filteredCustom = custom.filter((p) => matches(p.name));
+  const hasMatches = filteredPresets.length > 0 || filteredCustom.length > 0;
+
   if (editing) {
     const existing = editing === "new" ? null : editing;
     return (
@@ -106,20 +117,36 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
     <div className="map-hopper-panel">
       <header className="map-hopper-header">
         <h3>{t.apps}</h3>
-        <button
-          type="button"
-          className="map-hopper-button map-hopper-button-small"
-          onClick={() => {
-            setError(null);
-            setEditing("new");
-          }}
-        >
-          {t.addTemplate}
-        </button>
+        <div className="map-hopper-header-actions">
+          <FilterBar query={filter} onQueryChange={setFilter} />
+          <button
+            type="button"
+            className="map-hopper-add"
+            title={t.addTemplate}
+            aria-label={t.addTemplate}
+            onClick={() => {
+              setError(null);
+              setEditing("new");
+            }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+        </div>
       </header>
 
       <div className="map-hopper-tiles">
-        {PRESETS.map((p) => (
+        {filteredPresets.map((p) => (
           <Tile
             key={p.name}
             name={p.name}
@@ -127,7 +154,7 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
             onCopy={() => copy(p.template)}
           />
         ))}
-        {custom.map((p) => (
+        {filteredCustom.map((p) => (
           <Tile
             key={p.id}
             name={p.name}
@@ -137,6 +164,9 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
             onEdit={() => setEditing(p)}
           />
         ))}
+        {filter.trim() && !hasMatches && (
+          <div className="map-hopper-no-matches">{t.noMatches}</div>
+        )}
       </div>
 
       {error && <div className="map-hopper-error">{error}</div>}

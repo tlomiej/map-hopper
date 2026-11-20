@@ -16,7 +16,11 @@ const en = {
 
   // Tile list
   apps: "Apps",
-  addTemplate: "+ Add custom template",
+  addTemplate: "Add custom template",
+  filterApps: "Filter apps",
+  filterPlaceholder: "Search apps…",
+  clearFilter: "Clear search",
+  noMatches: "No apps match your search.",
   openIn: (name: string) => `Open the current view in ${name}`,
   copyLink: (name: string) => `Copy link to ${name}`,
   copied: "Copied",
@@ -69,7 +73,11 @@ const pl: Messages = {
   controlTitle: "Map Hopper: otwórz widok w innej aplikacji",
 
   apps: "Aplikacje",
-  addTemplate: "+ Dodaj własny szablon",
+  addTemplate: "Dodaj własny szablon",
+  filterApps: "Filtruj aplikacje",
+  filterPlaceholder: "Szukaj aplikacji…",
+  clearFilter: "Wyczyść wyszukiwanie",
+  noMatches: "Brak aplikacji pasujących do wyszukiwania.",
   openIn: (name) => `Otwórz bieżący widok w ${name}`,
   copyLink: (name) => `Kopiuj link do ${name}`,
   copied: "Skopiowano",
