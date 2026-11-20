@@ -21,7 +21,7 @@ export const PRESETS: MapAppPreset[] = [
     template: "https://mapy.com/pl/turisticka?x={lng}&y={lat}&z={zoom}",
   },
   {
-    name: "Geoportal (iMapNext)",
+    name: "geoportal.gov.pl",
     template:
       "https://mapy.geoportal.gov.pl/imapnext/imap/index.html?mapview={lat}%2C{lng}%2C{scale}s",
   },
