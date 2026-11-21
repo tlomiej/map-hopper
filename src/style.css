@@ -1,9 +1,10 @@
 /* ── Theme tokens ─────────────────────────────────────────────
    Light values are the default, defined on the panel (and the map
-   control) so every element inherits them. Dark values apply when
-   the `map-hopper-dark` class is present — set by ui/theme.ts from
-   the GeoLibre host's own theme (NOT the OS media query, which can
-   disagree with the app theme and make text invisible). */
+   control) so every element inherits them. Dark values apply when an
+   ancestor carries the host app's dark signal — a `.dark` class or
+   `data-theme="dark"` (GeoLibre toggles `.dark` on a root wrapper) —
+   or our own `map-hopper-dark` class (added by ui/theme.ts only when
+   the host gives no signal and the OS prefers dark). */
 
 .map-hopper-panel {
   color-scheme: light;
@@ -32,10 +33,13 @@
   --mh-backdrop: rgba(0, 0, 0, 0.25);
 }
 
-/* Dark overrides: the class may sit on the panel itself or on any
-   ancestor (the host container passed to initTheme). */
-.map-hopper-dark.map-hopper-panel,
-.map-hopper-dark .map-hopper-panel {
+/* Dark overrides: the host signal may sit on any ancestor (body, #root,
+   wrapper div), and our own fallback class may sit on the element itself
+   or on the panel container passed to initTheme. */
+.dark .map-hopper-panel,
+[data-theme="dark"] .map-hopper-panel,
+.map-hopper-dark .map-hopper-panel,
+.map-hopper-dark.map-hopper-panel {
   color-scheme: dark;
   --mh-text: #e5e7eb;
   --mh-muted: #9ca3af;
@@ -68,8 +72,10 @@
   --mh-ctrl-icon: #333;
 }
 
-.map-hopper-dark.map-hopper-ctrl,
-.map-hopper-dark .map-hopper-ctrl {
+.dark .map-hopper-ctrl,
+[data-theme="dark"] .map-hopper-ctrl,
+.map-hopper-dark .map-hopper-ctrl,
+.map-hopper-dark.map-hopper-ctrl {
   color-scheme: dark;
   --mh-ctrl-icon: #e5e7eb;
 }

@@ -1,40 +1,26 @@
 /**
- * Applies the host app's light/dark theme to a plugin element as a
- * `map-hopper-dark` class; the stylesheet overrides the default light
- * tokens under that class.
+ * Fallback theme handling for plugin elements.
  *
- * The theme is read from the host DOM first (`data-theme` attribute or a
- * theme class on `<html>`/`<body>`), because the app theme does not
- * necessarily match the OS `prefers-color-scheme` — keying off the media
- * query alone made text invisible when the two disagreed. Only when the
- * host gives no signal do we fall back to the OS preference.
+ * The host app (GeoLibre) signals its light/dark theme in the DOM — a `.dark`
+ * class or `data-theme` attribute on an ancestor. That case needs no JS at
+ * all: the stylesheet scopes the dark tokens under `.dark .map-hopper-panel`
+ * etc., and since the plugin renders inside the host DOM, CSS reacts to theme
+ * toggles instantly.
+ *
+ * This module only covers hosts that give NO signal: it then follows the OS
+ * `prefers-color-scheme` and toggles our own `map-hopper-dark` class.
  */
 
 const DARK_CLASS = "map-hopper-dark";
 
-/** "dark"/"light" when the host signals its theme, null otherwise. */
-const hostTheme = (): "dark" | "light" | null => {
-  const root = document.documentElement;
-  const attr = root.getAttribute("data-theme");
-  const inClass = (c: string) =>
-    root.classList.contains(c) || document.body?.classList.contains(c) === true;
-  if (attr === "dark" || inClass("dark") || inClass("theme-dark")) return "dark";
-  if (attr === "light" || inClass("light") || inClass("theme-light")) return "light";
-  return null;
-};
+/** Ancestor selectors by which a host can signal its theme. */
+const HOST_SIGNAL = ".dark, .light, .theme-dark, .theme-light, [data-theme]";
 
-/**
- * Toggle {@link DARK_CLASS} on `el` to match the current theme, and keep it
- * in sync with OS preference changes. Returns a cleanup function.
- *
- * Note: a theme switch inside the host app itself is picked up on the next
- * panel open (no live observer — keeps this module tiny).
- */
 export const initTheme = (el: HTMLElement): (() => void) => {
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
   const apply = () => {
-    const host = hostTheme();
-    el.classList.toggle(DARK_CLASS, host ? host === "dark" : mq.matches);
+    const hostSignaled = el.closest(HOST_SIGNAL) !== null;
+    el.classList.toggle(DARK_CLASS, !hostSignaled && mq.matches);
   };
   apply();
   mq.addEventListener("change", apply);
