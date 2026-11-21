@@ -47,11 +47,6 @@ export const PRESETS: MapAppPreset[] = [
     template: "https://www.bing.com/maps?cp={lat}~{lng}&lvl={zoom}",
   },
   {
-    // lat/lon/zoom with the common 256 px web-map zoom.
-    name: "TomTom",
-    template: "https://www.tomtom.com/map/share/?lat={lat}&lon={lng}&zoom={zoom}",
-  },
-  {
     // ll=lng,lat (note the order), z=zoom with the common 256 px web-map zoom.
     name: "Yandex Maps",
     template: "https://yandex.com/maps/?ll={lng}%2C{lat}&z={zoom}",
