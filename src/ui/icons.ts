@@ -10,6 +10,7 @@ import add from "./svg/add.svg?raw";
 import copy from "./svg/copy.svg?raw";
 import check from "./svg/check.svg?raw";
 import edit from "./svg/edit.svg?raw";
+import externalLink from "./svg/external-link.svg?raw";
 
 export const icons = {
   search,
@@ -18,6 +19,7 @@ export const icons = {
   copy,
   check,
   edit,
+  externalLink,
 } as const;
 
 export type IconName = keyof typeof icons;
