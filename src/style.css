@@ -1,13 +1,15 @@
 /* ── Theme tokens ─────────────────────────────────────────────
-   Defined on the panel (and the map control) so every element
-   inherits them. Dark values follow the system preference via
-   `prefers-color-scheme`, same convention as the GeoLibre
-   plugin template. */
+   Light values are the default, defined on the panel (and the map
+   control) so every element inherits them. Dark values apply when
+   the `map-hopper-dark` class is present — set by ui/theme.ts from
+   the GeoLibre host's own theme (NOT the OS media query, which can
+   disagree with the app theme and make text invisible). */
 
 .map-hopper-panel {
+  color-scheme: light;
   --mh-text: #333;
-  --mh-muted: #888;
-  --mh-faint: #999;
+  --mh-muted: #6b6b6b;
+  --mh-faint: #808080;
   --mh-icon: #666;
   --mh-border: #ddd;
   --mh-input-border: #ccc;
@@ -30,43 +32,46 @@
   --mh-backdrop: rgba(0, 0, 0, 0.25);
 }
 
-@media (prefers-color-scheme: dark) {
-  .map-hopper-panel {
-    --mh-text: #e5e7eb;
-    --mh-muted: #9ca3af;
-    --mh-faint: #9ca3af;
-    --mh-icon: #9ca3af;
-    --mh-border: #374151;
-    --mh-input-border: #4b5563;
-    --mh-tile-bg: #1f2937;
-    --mh-hover-bg: rgba(74, 144, 217, 0.18);
-    --mh-hover-neutral: rgba(255, 255, 255, 0.1);
-    --mh-accent: #4a90d9;
-    --mh-accent-hover: #5a9fe5;
-    --mh-accent-ring: rgba(74, 144, 217, 0.4);
-    --mh-accent-soft: rgba(74, 144, 217, 0.25);
-    --mh-success: #34d17b;
-    --mh-danger: #ef5350;
-    --mh-danger-hover: #e57373;
-    --mh-secondary-bg: #374151;
-    --mh-secondary-hover: #4b5563;
-    --mh-disabled-bg: #4b5563;
-    --mh-badge-text: #fff;
-    --mh-code: #7cb3f0;
-    --mh-info-text: #cbd5e1;
-    --mh-backdrop: rgba(0, 0, 0, 0.55);
-  }
+/* Dark overrides: the class may sit on the panel itself or on any
+   ancestor (the host container passed to initTheme). */
+.map-hopper-dark.map-hopper-panel,
+.map-hopper-dark .map-hopper-panel {
+  color-scheme: dark;
+  --mh-text: #e5e7eb;
+  --mh-muted: #9ca3af;
+  --mh-faint: #9ca3af;
+  --mh-icon: #9ca3af;
+  --mh-border: #374151;
+  --mh-input-border: #4b5563;
+  --mh-tile-bg: #1f2937;
+  --mh-hover-bg: rgba(74, 144, 217, 0.18);
+  --mh-hover-neutral: rgba(255, 255, 255, 0.1);
+  --mh-accent: #4a90d9;
+  --mh-accent-hover: #5a9fe5;
+  --mh-accent-ring: rgba(74, 144, 217, 0.4);
+  --mh-accent-soft: rgba(74, 144, 217, 0.25);
+  --mh-success: #34d17b;
+  --mh-danger: #ef5350;
+  --mh-danger-hover: #e57373;
+  --mh-secondary-bg: #374151;
+  --mh-secondary-hover: #4b5563;
+  --mh-disabled-bg: #4b5563;
+  --mh-badge-text: #fff;
+  --mh-code: #7cb3f0;
+  --mh-info-text: #cbd5e1;
+  --mh-backdrop: rgba(0, 0, 0, 0.55);
 }
 
 /* Map control button icon follows the theme too. */
 .map-hopper-ctrl {
+  color-scheme: light;
   --mh-ctrl-icon: #333;
 }
 
-@media (prefers-color-scheme: dark) {
-  .map-hopper-ctrl {
-    --mh-ctrl-icon: #e5e7eb;
-  }
+.map-hopper-dark.map-hopper-ctrl,
+.map-hopper-dark .map-hopper-ctrl {
+  color-scheme: dark;
+  --mh-ctrl-icon: #e5e7eb;
 }
 
 .map-hopper-ctrl button {

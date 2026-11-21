@@ -8,6 +8,7 @@ import type {
   GeoLibreMapControlPosition,
   GeoLibrePlugin,
 } from "./host-api";
+import { initTheme } from "./ui/theme";
 
 import "./style.css";
 
@@ -39,11 +40,15 @@ const registerPanel = (app: AppAPI): (() => void) | null => {
     render(container) {
       // GeoLibre hands us plain DOM. React is bundled into the plugin and gets
       // its own root here, independent of the host's UI framework.
+      const stopTheme = initTheme(container);
       const root = createRoot(container);
       root.render(
         createElement(HopperPanel, { getMap: () => control?.getMap() }),
       );
-      return () => root.unmount();
+      return () => {
+        stopTheme();
+        root.unmount();
+      };
     },
   });
   return () => {
