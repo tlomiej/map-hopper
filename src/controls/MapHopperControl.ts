@@ -1,5 +1,6 @@
 import type { IControl, Map as MapLibreMap } from "maplibre-gl";
-import { t } from "./i18n";
+
+import { t } from "../i18n";
 
 const ICON =
   '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" ' +

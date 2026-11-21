@@ -1,19 +1,20 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useState } from "react";
-import { FilterBar } from "./FilterBar";
-import { Icon } from "./icons/Icon";
-import { t } from "./i18n";
-import { PRESETS } from "./presets";
-import { TemplateForm } from "./TemplateForm";
-import { copyText } from "./utils/clipboard";
+
+import { t } from "../i18n";
+import { PRESETS } from "../presets";
+import { Icon } from "../ui";
+import { copyText } from "../utils/clipboard";
 import {
   createCustomPreset,
   loadCustomPresets,
   saveCustomPresets,
   type CustomPreset,
-} from "./utils/customPresets";
-import { readView } from "./utils/mapView";
-import { buildUrl } from "./utils/urlTemplate";
+} from "../utils/customPresets";
+import { readView } from "../utils/mapView";
+import { buildUrl } from "../utils/urlTemplate";
+import { FilterBar } from "./FilterBar";
+import { TemplateForm } from "./TemplateForm";
 
 export interface HopperPanelProps {
   /** Returns the GeoLibre map, or undefined when the control is not mounted. */

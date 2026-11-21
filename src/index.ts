@@ -1,12 +1,14 @@
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { HopperPanel } from "./HopperPanel";
-import { MapHopperControl } from "./MapHopperControl";
+
+import { HopperPanel } from "./components";
+import { MapHopperControl } from "./controls/MapHopperControl";
 import type {
   GeoLibreAppAPI,
   GeoLibreMapControlPosition,
   GeoLibrePlugin,
 } from "./host-api";
+
 import "./style.css";
 
 type AppAPI = GeoLibreAppAPI<MapHopperControl>;

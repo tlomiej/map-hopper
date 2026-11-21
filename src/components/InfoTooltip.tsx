@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { t } from "./i18n";
-import { PLACEHOLDERS } from "./utils/urlTemplate";
+
+import { t } from "../i18n";
+import { PLACEHOLDERS } from "../utils/urlTemplate";
 
 export const InfoTooltip = () => {
   const [hover, setHover] = useState(false);

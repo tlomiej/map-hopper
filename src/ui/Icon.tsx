@@ -1,4 +1,4 @@
-import { icons, type IconName } from "./index";
+import { icons, type IconName } from "./icons";
 
 export interface IconProps {
   name: IconName;

@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Icon } from "./icons/Icon";
-
-import { t } from "./i18n";
+import { t } from "../i18n";
+import { Icon } from "../ui";
 
 export interface FilterBarProps {
   /** Current filter text. */
