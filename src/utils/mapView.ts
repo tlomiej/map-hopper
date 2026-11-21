@@ -1,6 +1,5 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 
-/** Visible map extent and centre, in WGS84 degrees. */
 export interface MapView {
   west: number;
   south: number;
@@ -8,14 +7,12 @@ export interface MapView {
   north: number;
   lat: number;
   lng: number;
-  /** MapLibre zoom (512 px tiles). */
   zoom: number;
 }
 
 const clamp = (v: number, min: number, max: number) =>
   Math.min(max, Math.max(min, v));
 
-/** Read the current visible extent from a MapLibre map. */
 export const readView = (map: MapLibreMap): MapView => {
   const b = map.getBounds();
   const c = map.getCenter().wrap();
