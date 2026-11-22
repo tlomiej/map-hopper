@@ -1,10 +1,11 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+
+import { useClipboard } from "../hooks/useClipboard";
 
 import { t } from "../i18n";
 import { PRESETS } from "../presets";
 import { Icon } from "../ui";
-import { copyText } from "../utils/clipboard";
 import {
   createCustomPreset,
   loadCustomPresets,
@@ -13,6 +14,7 @@ import {
 } from "../utils/customPresets";
 import { readView } from "../utils/mapView";
 import { buildUrl } from "../utils/urlTemplate";
+
 import { FilterBar } from "./FilterBar";
 import { TemplateForm } from "./TemplateForm";
 
@@ -56,15 +58,6 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
   const open = (template: string) => {
     const next = currentUrl(template);
     if (next) window.open(next, "_blank", "noopener,noreferrer");
-  };
-
-  /** Copy the URL the tile would open; resolves true on success. */
-  const copy = async (template: string): Promise<boolean> => {
-    const next = currentUrl(template);
-    if (!next) return false;
-    if (await copyText(next)) return true;
-    setError(t.copyFailed);
-    return false;
   };
 
   const updateCustom = (next: CustomPreset[]) => {
@@ -142,7 +135,8 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
             key={p.name}
             name={p.name}
             onOpen={() => open(p.template)}
-            onCopy={() => copy(p.template)}
+            getUrl={() => currentUrl(p.template)}
+            onCopyError={() => setError(t.copyFailed)}
           />
         ))}
         {filteredCustom.map((p) => (
@@ -151,7 +145,8 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
             name={p.name}
             custom
             onOpen={() => open(p.template)}
-            onCopy={() => copy(p.template)}
+            getUrl={() => currentUrl(p.template)}
+            onCopyError={() => setError(t.copyFailed)}
             onEdit={() => setEditing(p)}
           />
         ))}
@@ -169,18 +164,21 @@ interface TileProps {
   name: string;
   custom?: boolean;
   onOpen: () => void;
-  onCopy: () => Promise<boolean>;
+  /** Build the URL to copy; `null` means the view is unavailable. */
+  getUrl: () => string | null;
+  /** Called when the clipboard write itself fails. */
+  onCopyError?: () => void;
   onEdit?: () => void;
 }
 
-const Tile = ({ name, custom, onOpen, onCopy, onEdit }: TileProps) => {
-  const [copied, setCopied] = useState(false);
+const Tile = ({ name, custom, onOpen, getUrl, onCopyError, onEdit }: TileProps) => {
+  const { copied, copy } = useClipboard();
 
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 1500);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
+  const handleCopy = async () => {
+    const url = getUrl();
+    if (!url) return;
+    if (!(await copy(url))) onCopyError?.();
+  };
 
   return (
     <div className="map-hopper-tile-wrap">
@@ -189,7 +187,7 @@ const Tile = ({ name, custom, onOpen, onCopy, onEdit }: TileProps) => {
         className={`map-hopper-tile-copy${copied ? " is-copied" : ""}`}
         title={copied ? t.copied : t.copyLink(name)}
         aria-label={t.copyLink(name)}
-        onClick={async () => setCopied(await onCopy())}
+        onClick={handleCopy}
       >
         <Icon name={copied ? "check" : "copy"} size={14} />
       </button>
