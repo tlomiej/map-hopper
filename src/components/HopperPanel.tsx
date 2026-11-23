@@ -1,8 +1,6 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useState } from "react";
-
 import { useClipboard } from "../hooks/useClipboard";
-
 import { t } from "../i18n";
 import { PRESETS } from "../presets";
 import { Icon } from "../ui";
@@ -14,7 +12,6 @@ import {
 } from "../utils/customPresets";
 import { readView } from "../utils/mapView";
 import { buildUrl } from "../utils/urlTemplate";
-
 import { FilterBar } from "./FilterBar";
 import { TemplateForm } from "./TemplateForm";
 
@@ -33,13 +30,10 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
   const [custom, setCustom] = useState<CustomPreset[]>(() =>
     loadCustomPresets(),
   );
-  /** `null` = tile list; `"new"` = add form; a preset = edit form. */
   const [editing, setEditing] = useState<CustomPreset | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  /** Live filter text for the tile list; empty string shows everything. */
   const [filter, setFilter] = useState("");
 
-  /** Build the URL for the current map view, reporting failures in the panel. */
   const currentUrl = (template: string): string | null => {
     setError(null);
     const map = getMap();
@@ -67,7 +61,6 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
     }
   };
 
-  /** Case-insensitive substring match on the preset name. */
   const matches = (name: string): boolean =>
     name.toLowerCase().includes(filter.trim().toLowerCase());
 
@@ -171,7 +164,14 @@ interface TileProps {
   onEdit?: () => void;
 }
 
-const Tile = ({ name, custom, onOpen, getUrl, onCopyError, onEdit }: TileProps) => {
+const Tile = ({
+  name,
+  custom,
+  onOpen,
+  getUrl,
+  onCopyError,
+  onEdit,
+}: TileProps) => {
   const { copied, copy } = useClipboard();
 
   const handleCopy = async () => {
