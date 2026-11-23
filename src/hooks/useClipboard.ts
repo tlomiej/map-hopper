@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-
 import { copyText } from "../utils/clipboard";
 
 export interface UseClipboardResult {
