@@ -7,15 +7,6 @@ export interface MapAppPreset {
   template: string;
 }
 
-/**
- * URL of the built-in preset list: geolibre-plugin/presets.json, one level
- * above this bundle (dist/index.js). Held in a variable first so Vite does
- * not treat the `new URL(..., import.meta.url)` below as a build-time asset
- * reference — the file must stay outside the bundle to be editable in place.
- */
-const moduleUrl = import.meta.url;
-const configUrl = new URL("../presets.json", moduleUrl);
-
 const isPreset = (v: unknown): v is MapAppPreset => {
   if (typeof v !== "object" || v === null) return false;
   const o = v as Record<string, unknown>;
@@ -28,21 +19,30 @@ const isPreset = (v: unknown): v is MapAppPreset => {
 };
 
 /**
- * Read the built-in presets from geolibre-plugin/presets.json, so the list
- * can be edited without rebuilding the bundle. Invalid entries are dropped.
+ * Read the built-in presets from geolibre-plugin/presets.json, so the list can
+ * be edited without rebuilding the bundle. GeoLibre evaluates the plugin from
+ * a blob URL (its code is read off disk), so the file cannot be fetched
+ * relative to `import.meta.url` — the host's `readPluginAsset` API reaches it
+ * instead, on both desktop and URL installs. Invalid entries are dropped.
  *
- * @throws Error when the fetch fails, the response is not OK, or no valid
- * preset survives validation.
+ * @param readAsset Reads presets.json and resolves its bytes, or null when
+ * the asset is unavailable on this host.
+ * @throws Error when the read yields no data, the JSON is invalid, or no
+ * valid preset survives validation.
  */
 export const loadPresets = async (
-  url: string = configUrl.href,
-  fetchImpl: typeof fetch = (input) => globalThis.fetch(input),
+  readAsset: () => Promise<Uint8Array | null>,
 ): Promise<MapAppPreset[]> => {
-  const response = await fetchImpl(url);
-  if (!response.ok) {
-    throw new Error(`presets.json: HTTP ${response.status}`);
+  const bytes = await readAsset();
+  if (!bytes) {
+    throw new Error("presets.json: asset unavailable");
   }
-  const parsed: unknown = await response.json();
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    throw new Error("presets.json: invalid JSON");
+  }
   if (!Array.isArray(parsed)) {
     throw new Error("presets.json: expected an array of presets");
   }

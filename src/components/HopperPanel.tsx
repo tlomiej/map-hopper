@@ -2,7 +2,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useState } from "react";
 import { useClipboard } from "../hooks/useClipboard";
 import { t } from "../i18n";
-import { loadPresets, type MapAppPreset } from "../presets";
+import type { MapAppPreset } from "../presets";
 import { Icon } from "../ui";
 import {
   createCustomPreset,
@@ -18,6 +18,8 @@ import { TemplateForm } from "./TemplateForm";
 export interface HopperPanelProps {
   /** Returns the GeoLibre map, or undefined when the control is not mounted. */
   getMap: () => MapLibreMap | undefined;
+  /** Reads geolibre-plugin/presets.json through the host's plugin-asset API. */
+  readPresets: () => Promise<MapAppPreset[]>;
 }
 
 /**
@@ -26,7 +28,7 @@ export interface HopperPanelProps {
  * current view there. The "add template" button and a custom tile's edit button
  * swap the whole panel for {@link TemplateForm}.
  */
-export const HopperPanel = ({ getMap }: HopperPanelProps) => {
+export const HopperPanel = ({ getMap, readPresets }: HopperPanelProps) => {
   const [custom, setCustom] = useState<CustomPreset[]>(() =>
     loadCustomPresets(),
   );
@@ -36,11 +38,11 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
 
-  // Built-in presets come from geolibre-plugin/presets.json, fetched at
-  // runtime so the list can be edited without rebuilding the plugin.
+  // Built-in presets come from geolibre-plugin/presets.json, read at runtime
+  // through the host so the list can be edited without rebuilding the plugin.
   useEffect(() => {
     let alive = true;
-    loadPresets()
+    readPresets()
       .then((loaded) => {
         if (alive) setPresets(loaded);
       })

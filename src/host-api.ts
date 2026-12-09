@@ -158,6 +158,19 @@ export interface GeoLibreAppAPI<TControl extends GeoLibreControl = GeoLibreContr
     relativePath: string,
   ) => string | null;
   /**
+   * Read one asset file shipped inside this plugin's own bundle, as raw bytes
+   * (for example a `presets.json` next to the manifest). Works for desktop
+   * filesystem installs (the host reads the file from the plugin directory)
+   * and for URL-installed plugins (the host fetches the asset URL). Resolves
+   * `null` when the host does not provide the method, the plugin was not
+   * loaded from a known bundle, or the asset is missing; call with optional
+   * chaining and treat every such case as "asset unavailable".
+   */
+  readPluginAsset?: (
+    pluginId: string,
+    relativePath: string,
+  ) => Promise<Uint8Array | null>;
+  /**
    * Hand the host a dataset to render as a native MapLibre layer it owns. See
    * {@link GeoLibreNativeLayerRegistration}.
    */
