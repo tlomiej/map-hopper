@@ -26,6 +26,8 @@ export const en = {
   mapUnavailable: "The GeoLibre map is not available.",
   copyFailed: "Could not copy the link to the clipboard.",
   saveFailed: "Could not save templates to local storage.",
+  presetsLoadFailed:
+    "Could not load the built-in app list from presets.json.",
   templateNotHttp: "The template must start with http:// or https://",
 
   // Template form
