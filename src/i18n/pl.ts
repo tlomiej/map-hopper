@@ -22,6 +22,8 @@ export const pl: Messages = {
   mapUnavailable: "Mapa GeoLibre nie jest dostępna.",
   copyFailed: "Nie udało się skopiować linku do schowka.",
   saveFailed: "Nie udało się zapisać szablonów w pamięci lokalnej.",
+  presetsLoadFailed:
+    "Nie udało się wczytać wbudowanej listy aplikacji z presets.json.",
   templateNotHttp: "Szablon musi zaczynać się od http:// lub https://",
 
   newTemplate: "Nowy szablon",

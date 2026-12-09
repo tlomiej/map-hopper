@@ -1,8 +1,8 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useClipboard } from "../hooks/useClipboard";
 import { t } from "../i18n";
-import { PRESETS } from "../presets";
+import { loadPresets, type MapAppPreset } from "../presets";
 import { Icon } from "../ui";
 import {
   createCustomPreset,
@@ -30,9 +30,27 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
   const [custom, setCustom] = useState<CustomPreset[]>(() =>
     loadCustomPresets(),
   );
+  const [presets, setPresets] = useState<MapAppPreset[]>([]);
+  const [presetsError, setPresetsError] = useState(false);
   const [editing, setEditing] = useState<CustomPreset | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+
+  // Built-in presets come from geolibre-plugin/presets.json, fetched at
+  // runtime so the list can be edited without rebuilding the plugin.
+  useEffect(() => {
+    let alive = true;
+    loadPresets()
+      .then((loaded) => {
+        if (alive) setPresets(loaded);
+      })
+      .catch(() => {
+        if (alive) setPresetsError(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const currentUrl = (template: string): string | null => {
     setError(null);
@@ -64,7 +82,7 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
   const matches = (name: string): boolean =>
     name.toLowerCase().includes(filter.trim().toLowerCase());
 
-  const filteredPresets = PRESETS.filter((p) => matches(p.name));
+  const filteredPresets = presets.filter((p) => matches(p.name));
   const filteredCustom = custom.filter((p) => matches(p.name));
   const hasMatches = filteredPresets.length > 0 || filteredCustom.length > 0;
 
@@ -148,6 +166,7 @@ export const HopperPanel = ({ getMap }: HopperPanelProps) => {
         )}
       </div>
 
+      {presetsError && <div className="map-hopper-error">{t.presetsLoadFailed}</div>}
       {error && <div className="map-hopper-error">{error}</div>}
     </div>
   );
