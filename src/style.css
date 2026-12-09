@@ -101,48 +101,61 @@
 
 .map-hopper-tiles {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  grid-template-columns: 1fr;
+  gap: 8px;
 }
 
 .map-hopper-tile {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 18px 8px;
+  gap: 6px;
+  padding: 6px 6px 6px 8px;
   border: 1px solid var(--mh-border);
   border-radius: 6px;
   background: var(--mh-tile-bg);
   color: var(--mh-text);
-  font: inherit;
-  cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .map-hopper-tile:hover,
-.map-hopper-tile:focus-visible {
+.map-hopper-tile:focus-within {
   border-color: var(--mh-accent);
   box-shadow: 0 0 0 2px var(--mh-accent-ring);
-  outline: none;
+}
+
+.map-hopper-tile-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .map-hopper-tile-badge {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  flex: none;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--mh-accent);
   color: var(--mh-badge-text);
   font-weight: 600;
-  font-size: 20px;
+  font-size: 14px;
 }
 
 .map-hopper-tile-name {
+  flex: 1;
   font-size: 14px;
-  text-align: center;
+  text-align: left;
   line-height: 1.2;
   word-break: break-word;
 }
@@ -161,45 +174,41 @@
   color: var(--mh-text);
 }
 
-.map-hopper-tile-wrap {
-  position: relative;
-  display: flex;
-}
-
-.map-hopper-tile-wrap .map-hopper-tile {
-  flex: 1;
-}
-
 .map-hopper-tile-custom .map-hopper-tile-badge {
   background: var(--mh-success);
 }
 
+/* Row actions (edit, copy), docked to the right edge inside the rectangle. */
+.map-hopper-tile-edit,
 .map-hopper-tile-copy {
-  position: absolute;
-  top: 4px;
-  left: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   width: 24px;
   height: 24px;
   padding: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: 4px;
   background: transparent;
   color: var(--mh-faint);
+  font-size: 14px;
+  line-height: 1;
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.15s;
 }
 
 /* Shown on hover / keyboard focus, and kept visible while showing the tick. */
-.map-hopper-tile-wrap:hover .map-hopper-tile-copy,
-.map-hopper-tile-wrap:focus-within .map-hopper-tile-copy,
+.map-hopper-tile:hover .map-hopper-tile-edit,
+.map-hopper-tile:hover .map-hopper-tile-copy,
+.map-hopper-tile:focus-within .map-hopper-tile-edit,
+.map-hopper-tile:focus-within .map-hopper-tile-copy,
 .map-hopper-tile-copy.is-copied {
   opacity: 1;
 }
 
+.map-hopper-tile-edit:hover,
 .map-hopper-tile-copy:hover {
   background: var(--mh-hover-bg);
   color: var(--mh-accent);
@@ -207,27 +216,6 @@
 
 .map-hopper-tile-copy.is-copied {
   color: var(--mh-success);
-}
-
-.map-hopper-tile-edit {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--mh-faint);
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.map-hopper-tile-edit:hover {
-  background: var(--mh-hover-bg);
-  color: var(--mh-accent);
 }
 
 .map-hopper-field {

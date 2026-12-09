@@ -1,5 +1,5 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { useClipboard } from "../hooks/useClipboard";
 import { t } from "../i18n";
 import type { MapAppPreset } from "../presets";
@@ -87,7 +87,6 @@ export const HopperPanel = ({ getMap, readPresets }: HopperPanelProps) => {
   const filteredPresets = presets.filter((p) => matches(p.name));
   const filteredCustom = custom.filter((p) => matches(p.name));
   const hasMatches = filteredPresets.length > 0 || filteredCustom.length > 0;
-
   if (editing) {
     const existing = editing === "new" ? null : editing;
     return (
@@ -143,24 +142,30 @@ export const HopperPanel = ({ getMap, readPresets }: HopperPanelProps) => {
       </header>
 
       <div className="map-hopper-tiles">
-        {filteredPresets.map((p) => (
+        {[
+          ...filteredPresets.map((p) => ({
+            key: p.name,
+            name: p.name,
+            template: p.template,
+            custom: false,
+            onEdit: undefined,
+          })),
+          ...filteredCustom.map((p) => ({
+            key: p.id,
+            name: p.name,
+            template: p.template,
+            custom: true,
+            onEdit: () => setEditing(p),
+          })),
+        ].map((entry) => (
           <Tile
-            key={p.name}
-            name={p.name}
-            onOpen={() => open(p.template)}
-            getUrl={() => currentUrl(p.template)}
+            key={entry.key}
+            name={entry.name}
+            custom={entry.custom}
+            onOpen={() => open(entry.template)}
+            getUrl={() => currentUrl(entry.template)}
             onCopyError={() => setError(t.copyFailed)}
-          />
-        ))}
-        {filteredCustom.map((p) => (
-          <Tile
-            key={p.id}
-            name={p.name}
-            custom
-            onOpen={() => open(p.template)}
-            getUrl={() => currentUrl(p.template)}
-            onCopyError={() => setError(t.copyFailed)}
-            onEdit={() => setEditing(p)}
+            onEdit={entry.onEdit}
           />
         ))}
         {filter.trim() && !hasMatches && (
@@ -168,7 +173,9 @@ export const HopperPanel = ({ getMap, readPresets }: HopperPanelProps) => {
         )}
       </div>
 
-      {presetsError && <div className="map-hopper-error">{t.presetsLoadFailed}</div>}
+      {presetsError && (
+        <div className="map-hopper-error">{t.presetsLoadFailed}</div>
+      )}
       {error && <div className="map-hopper-error">{error}</div>}
     </div>
   );
@@ -195,26 +202,20 @@ const Tile = ({
 }: TileProps) => {
   const { copied, copy } = useClipboard();
 
-  const handleCopy = async () => {
+  const handleCopy = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.currentTarget.blur();
     const url = getUrl();
     if (!url) return;
     if (!(await copy(url))) onCopyError?.();
   };
 
   return (
-    <div className="map-hopper-tile-wrap">
+    <div
+      className={`map-hopper-tile${custom ? " map-hopper-tile-custom" : ""}`}
+    >
       <button
         type="button"
-        className={`map-hopper-tile-copy${copied ? " is-copied" : ""}`}
-        title={copied ? t.copied : t.copyLink(name)}
-        aria-label={t.copyLink(name)}
-        onClick={handleCopy}
-      >
-        <Icon name={copied ? "check" : "copy"} size={14} />
-      </button>
-      <button
-        type="button"
-        className={`map-hopper-tile${custom ? " map-hopper-tile-custom" : ""}`}
+        className="map-hopper-tile-main"
         title={t.openIn(name)}
         onClick={onOpen}
       >
@@ -234,6 +235,15 @@ const Tile = ({
           <Icon name="edit" size={14} />
         </button>
       )}
+      <button
+        type="button"
+        className={`map-hopper-tile-copy${copied ? " is-copied" : ""}`}
+        title={copied ? t.copied : t.copyLink(name)}
+        aria-label={t.copyLink(name)}
+        onClick={handleCopy}
+      >
+        <Icon name={copied ? "check" : "copy"} size={14} />
+      </button>
     </div>
   );
 };
