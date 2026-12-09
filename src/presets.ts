@@ -1,3 +1,5 @@
+import { isValidTemplate } from "./utils/urlTemplate";
+
 /** A ready-made map application the panel can open. */
 export interface MapAppPreset {
   name: string;
@@ -5,62 +7,51 @@ export interface MapAppPreset {
   template: string;
 }
 
-/** Add new applications here. */
-export const PRESETS: MapAppPreset[] = [
-  {
-    name: "OpenStreetMap",
-    template: "https://www.openstreetmap.org/#map={zoom}/{lat}/{lng}",
-  },
-  {
-    // Mapillary is a Mapbox GL / MapLibre app, so it takes the raw GL zoom.
-    name: "Mapillary",
-    template: "https://www.mapillary.com/app/?lat={lat}&lng={lng}&z={zoomgl}",
-  },
-  {
-    name: "Mapy.com",
-    template: "https://mapy.com/pl/turisticka?x={lng}&y={lat}&z={zoom}",
-  },
-  {
-    name: "geoportal.gov.pl",
-    template:
-      "https://mapy.geoportal.gov.pl/imapnext/imap/index.html?mapview={lat}%2C{lng}%2C{scale}s",
-  },
-  {
-    // Apple Maps sets the zoom via span = visible height,width in degrees.
-    name: "Apple Maps",
-    template:
-      "https://maps.apple.com/frame?center={lat}%2C{lng}&span={latspan}%2C{lngspan}",
-  },
-  {
-    // map=lat,lng,zoom with the common 256 px web-map zoom.
-    name: "HERE WeGo",
-    template: "https://wego.here.com/?map={lat}%2C{lng}%2C{zoom}",
-  },
-  {
-    // "@lat,lng,<zoom>z"; Google accepts a fractional 256 px web-map zoom.
-    name: "Google Maps",
-    template: "https://www.google.com/maps/@{lat},{lng},{zoomf}z",
-  },
-  {
-    // cp=lat~lng, lvl=zoom with the common 256 px web-map zoom.
-    name: "Bing Maps",
-    template: "https://www.bing.com/maps?cp={lat}~{lng}&lvl={zoom}",
-  },
-  {
-    // ll=lng,lat (note the order), z=zoom with the common 256 px web-map zoom.
-    name: "Yandex Maps",
-    template: "https://yandex.com/maps/?ll={lng}%2C{lat}&z={zoom}",
-  },
-  {
-    // center=lng,lat (note the order), level=zoom with the common 256 px web-map zoom.
-    name: "ArcGIS Online",
-    template:
-      "https://www.arcgis.com/home/webmap/viewer.html?center={lng}%2C{lat}&level={zoom}",
-  },
-  {
-    // v=west,south,east,north — the visible extent in degrees.
-    name: "NASA Worldview",
-    template:
-      "https://worldview.earthdata.nasa.gov/?v={west}%2C{south}%2C{east}%2C{north}&p=geographic",
-  },
-];
+/**
+ * URL of the built-in preset list: geolibre-plugin/presets.json, one level
+ * above this bundle (dist/index.js). Held in a variable first so Vite does
+ * not treat the `new URL(..., import.meta.url)` below as a build-time asset
+ * reference — the file must stay outside the bundle to be editable in place.
+ */
+const moduleUrl = import.meta.url;
+const configUrl = new URL("../presets.json", moduleUrl);
+
+const isPreset = (v: unknown): v is MapAppPreset => {
+  if (typeof v !== "object" || v === null) return false;
+  const o = v as Record<string, unknown>;
+  return (
+    typeof o.name === "string" &&
+    o.name.trim().length > 0 &&
+    typeof o.template === "string" &&
+    isValidTemplate(o.template)
+  );
+};
+
+/**
+ * Read the built-in presets from geolibre-plugin/presets.json, so the list
+ * can be edited without rebuilding the bundle. Invalid entries are dropped.
+ *
+ * @throws Error when the fetch fails, the response is not OK, or no valid
+ * preset survives validation.
+ */
+export const loadPresets = async (
+  url: string = configUrl.href,
+  fetchImpl: typeof fetch = (input) => globalThis.fetch(input),
+): Promise<MapAppPreset[]> => {
+  const response = await fetchImpl(url);
+  if (!response.ok) {
+    throw new Error(`presets.json: HTTP ${response.status}`);
+  }
+  const parsed: unknown = await response.json();
+  if (!Array.isArray(parsed)) {
+    throw new Error("presets.json: expected an array of presets");
+  }
+  const presets = parsed.filter(isPreset).map((p) => ({
+    name: p.name.trim(),
+    template: p.template.trim(),
+  }));
+  if (presets.length === 0) {
+    throw new Error("presets.json: no valid presets");
+  }
+  return presets;
+};
