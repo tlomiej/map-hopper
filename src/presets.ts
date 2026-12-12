@@ -1,3 +1,4 @@
+import bundledPresets from "../geolibre-plugin/presets.json";
 import { isValidTemplate } from "./utils/urlTemplate";
 
 /** A ready-made map application the panel can open. */
@@ -17,6 +18,9 @@ const isPreset = (v: unknown): v is MapAppPreset => {
     isValidTemplate(o.template)
   );
 };
+
+export const bundledPresetsBytes = (): Uint8Array =>
+  new TextEncoder().encode(JSON.stringify(bundledPresets));
 
 /**
  * Read the built-in presets from geolibre-plugin/presets.json, so the list can

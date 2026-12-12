@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadPresets } from "../src/presets";
+import { bundledPresetsBytes, loadPresets } from "../src/presets";
 
 const encode = (value: unknown): Uint8Array =>
   new TextEncoder().encode(JSON.stringify(value));
@@ -65,5 +65,15 @@ describe("loadPresets", () => {
     await expect(loadPresets(asset([{ name: "Bad" }]))).rejects.toThrow(
       "presets.json: no valid presets",
     );
+  });
+
+  it("loads the build-time bundled presets", async () => {
+    // The fallback a registry (URL) install uses: it must always be valid.
+    const presets = await loadPresets(async () => bundledPresetsBytes());
+    expect(presets.length).toBeGreaterThan(0);
+    for (const preset of presets) {
+      expect(preset.name.trim()).toBe(preset.name);
+      expect(preset.template).toMatch(/^https?:\/\//);
+    }
   });
 });

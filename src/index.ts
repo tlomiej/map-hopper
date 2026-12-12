@@ -9,7 +9,7 @@ import type {
   GeoLibrePlugin,
 } from "./host-api";
 import { initTheme } from "./ui/theme";
-import { loadPresets } from "./presets";
+import { bundledPresetsBytes, loadPresets } from "./presets";
 
 import "./style.css";
 
@@ -26,7 +26,7 @@ let appApi: AppAPI | null = null;
 const readPresets = () =>
   loadPresets(async () => {
     const bytes = await appApi?.readPluginAsset?.(PLUGIN_ID, "presets.json");
-    return bytes ?? null;
+    return bytes ?? bundledPresetsBytes();
   });
 
 const togglePanel = (app: AppAPI): void => {
