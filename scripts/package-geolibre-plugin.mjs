@@ -19,8 +19,6 @@ if (manifest.style) {
   entries.push([manifest.style, join(bundleDir, manifest.style)]);
 }
 
-entries.push(["presets.json", join(bundleDir, "presets.json")]);
-
 await mkdir(releaseDir, { recursive: true });
 await writeFile(outputPath, await createZip(entries));
 console.log(`Created ${outputPath}`);

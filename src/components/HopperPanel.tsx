@@ -18,7 +18,7 @@ import { TemplateForm } from "./TemplateForm";
 export interface HopperPanelProps {
   /** Returns the GeoLibre map, or undefined when the control is not mounted. */
   getMap: () => MapLibreMap | undefined;
-  /** Reads geolibre-plugin/presets.json through the host's plugin-asset API. */
+  /** Loads the built-in presets bundled from geolibre-plugin/presets.json. */
   readPresets: () => Promise<MapAppPreset[]>;
 }
 
@@ -38,8 +38,8 @@ export const HopperPanel = ({ getMap, readPresets }: HopperPanelProps) => {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
 
-  // Built-in presets come from geolibre-plugin/presets.json, read at runtime
-  // through the host so the list can be edited without rebuilding the plugin.
+  // Built-in presets come from the copy of geolibre-plugin/presets.json
+  // bundled into the entry at build time.
   useEffect(() => {
     let alive = true;
     readPresets()

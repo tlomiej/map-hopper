@@ -22,12 +22,9 @@ const PANEL_ID = "map-hopper-panel";
 let control: MapHopperControl | null = null;
 let position: GeoLibreMapControlPosition = "top-right";
 let disposePanel: (() => void) | null = null;
-let appApi: AppAPI | null = null;
-const readPresets = () =>
-  loadPresets(async () => {
-    const bytes = await appApi?.readPluginAsset?.(PLUGIN_ID, "presets.json");
-    return bytes ?? bundledPresetsBytes();
-  });
+// Built-in presets are bundled into the entry at build time; no runtime
+// asset read, so every install type gets the same list.
+const readPresets = () => loadPresets(async () => bundledPresetsBytes());
 
 const togglePanel = (app: AppAPI): void => {
   if (app.getActiveRightPanel?.() === PANEL_ID) {
@@ -72,7 +69,6 @@ export const plugin: GeoLibrePlugin<MapHopperControl> = {
   name: "Map Hopper",
   version: "0.1.1",
   activate(app) {
-    appApi = app;
     control = control ?? new MapHopperControl(() => togglePanel(app));
     if (!app.addMapControl(control, position)) {
       control = null;
@@ -82,7 +78,6 @@ export const plugin: GeoLibrePlugin<MapHopperControl> = {
     app.openRightPanel?.(PANEL_ID);
   },
   deactivate(app) {
-    appApi = null;
     disposePanel?.();
     disposePanel = null;
     if (!control) return;

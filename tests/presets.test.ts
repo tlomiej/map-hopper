@@ -68,7 +68,7 @@ describe("loadPresets", () => {
   });
 
   it("loads the build-time bundled presets", async () => {
-    // The fallback a registry (URL) install uses: it must always be valid.
+    // The bundled copy every install loads: it must always be valid.
     const presets = await loadPresets(async () => bundledPresetsBytes());
     expect(presets.length).toBeGreaterThan(0);
     for (const preset of presets) {

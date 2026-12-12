@@ -19,18 +19,20 @@ const isPreset = (v: unknown): v is MapAppPreset => {
   );
 };
 
+/**
+ * Bytes of geolibre-plugin/presets.json as bundled into the entry at build
+ * time — the only source of the built-in presets. Bundling keeps the list
+ * consistent with the running code on every install type, including registry
+ * (URL) installs that serve no assets beside the manifest.
+ */
 export const bundledPresetsBytes = (): Uint8Array =>
   new TextEncoder().encode(JSON.stringify(bundledPresets));
 
 /**
- * Read the built-in presets from geolibre-plugin/presets.json, so the list can
- * be edited without rebuilding the bundle. GeoLibre evaluates the plugin from
- * a blob URL (its code is read off disk), so the file cannot be fetched
- * relative to `import.meta.url` — the host's `readPluginAsset` API reaches it
- * instead, on both desktop and URL installs. Invalid entries are dropped.
+ * Read the built-in presets bundled from geolibre-plugin/presets.json at
+ * build time. Invalid entries are dropped.
  *
- * @param readAsset Reads presets.json and resolves its bytes, or null when
- * the asset is unavailable on this host.
+ * @param readAsset Resolves the bundled presets bytes.
  * @throws Error when the read yields no data, the JSON is invalid, or no
  * valid preset survives validation.
  */

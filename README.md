@@ -7,7 +7,7 @@ A [GeoLibre](https://github.com/geolibre) plugin that opens the current map view
 - **Right-sidebar panel** with a tile per application; clicking a tile opens the current view in a new tab.
 - **Copy link** button on every tile, with a copied-state confirmation.
 - **Filter bar** to quickly narrow down the application list.
-- **Built-in presets** loaded from `geolibre-plugin/presets.json` at runtime, so the list can be edited without rebuilding the bundle.
+- **Built-in presets** bundled from `geolibre-plugin/presets.json` at build time, so the list is always consistent with the running code.
 - **Custom templates** — add, edit and remove your own applications; they persist in `localStorage`.
 - **URL templates** validated up front (must be an `http(s)` URL with known placeholders).
 - **i18n** — English (default) and Polish; the locale follows the host page / browser language.
@@ -38,7 +38,7 @@ https://www.openstreetmap.org/#map={zoom}/{lat}/{lng}
 
 Apple Maps, ArcGIS Online, Bing Maps, geoportal.gov.pl, Google Maps, HERE WeGo, Mapillary, Mapy.com, NASA Worldview, OpenStreetMap, Yandex Maps.
 
-The list lives in [`geolibre-plugin/presets.json`](geolibre-plugin/presets.json). Each entry needs a non-empty `name` and a valid `template`; invalid entries are dropped at load time. Edit the file (and reload the plugin) to add or remove applications — no rebuild required.
+The list lives in [`geolibre-plugin/presets.json`](geolibre-plugin/presets.json) and is bundled into the plugin entry at build time. Each entry needs a non-empty `name` and a valid `template`; invalid entries are dropped at load time. Edit the file and rebuild to add or remove applications.
 
 ## Custom templates
 
