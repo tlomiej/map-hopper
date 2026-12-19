@@ -1,6 +1,7 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useState, type MouseEvent } from "react";
 import { useClipboard } from "../hooks/useClipboard";
+import { useLocale } from "../hooks/useLocale";
 import { t } from "../i18n";
 import type { MapAppPreset } from "../presets";
 import { Icon } from "../ui";
@@ -29,6 +30,7 @@ export interface HopperPanelProps {
  * swap the whole panel for {@link TemplateForm}.
  */
 export const HopperPanel = ({ getMap, readPresets }: HopperPanelProps) => {
+  useLocale();
   const [custom, setCustom] = useState<CustomPreset[]>(() =>
     loadCustomPresets(),
   );

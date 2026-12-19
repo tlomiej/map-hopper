@@ -8,6 +8,7 @@ export class MapHopperControl implements IControl {
   private _map?: MapLibreMap;
   private _container?: HTMLElement;
   private _stopTheme?: () => void;
+  private _stopLocaleWatch?: () => void;
   private readonly _onClick: () => void;
 
   constructor(onClick: () => void) {
@@ -26,6 +27,17 @@ export class MapHopperControl implements IControl {
     button.innerHTML = icons.externalLink;
     button.addEventListener("click", () => this._onClick());
     container.appendChild(button);
+    if (typeof MutationObserver !== "undefined") {
+      const observer = new MutationObserver(() => {
+        button.title = t.controlTitle;
+        button.setAttribute("aria-label", button.title);
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["lang"],
+      });
+      this._stopLocaleWatch = () => observer.disconnect();
+    }
     // The control lives in the map's DOM subtree, outside the panel container,
     // so it needs its own theme subscription.
     this._stopTheme = initTheme(container);
@@ -34,6 +46,8 @@ export class MapHopperControl implements IControl {
   }
 
   onRemove(): void {
+    this._stopLocaleWatch?.();
+    this._stopLocaleWatch = undefined;
     this._stopTheme?.();
     this._stopTheme = undefined;
     this._container?.remove();

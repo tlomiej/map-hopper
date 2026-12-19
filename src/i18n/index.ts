@@ -37,8 +37,22 @@ const environmentLanguages = (): string[] => {
   return tags;
 };
 
-/** Active locale, resolved once when the plugin loads. */
-export const locale: Locale = detectLocale(environmentLanguages());
+/**
+ * Active locale, re-read from the environment on every call. GeoLibre sets
+ * `<html lang>` only after its i18n initializes, which can happen after this
+ * plugin's module evaluates — so the locale must never be snapshotted at
+ * import time (a phone whose system language is Polish would otherwise stick
+ * with Polish even when the host UI is English).
+ */
+export const activeLocale = (): Locale => detectLocale(environmentLanguages());
 
-/** Messages for the active locale. */
-export const t: Messages = MESSAGES[locale];
+/**
+ * Messages for the active locale, resolved live on every property access so
+ * the plugin follows the host page's language even when it settles or changes
+ * after this module loaded. Components re-render through {@link useLocale}
+ * when `<html lang>` changes.
+ */
+export const t: Messages = new Proxy({} as Messages, {
+  get: (_target, key) =>
+    (MESSAGES[activeLocale()] as Record<string | symbol, unknown>)[key],
+});
