@@ -67,7 +67,7 @@ const registerPanel = (app: AppAPI): (() => void) | null => {
 export const plugin: GeoLibrePlugin<MapHopperControl> = {
   id: PLUGIN_ID,
   name: "Map Hopper",
-  version: "0.1.1",
+  version: "0.1.2",
   activate(app) {
     control = control ?? new MapHopperControl(() => togglePanel(app));
     if (!app.addMapControl(control, position)) {
